@@ -1,0 +1,41 @@
+{
+  "name": "obsidian-junkyard",
+  "version": "0.1.0",
+  "description": "Junkyard: a tag-driven day-planning system for Obsidian.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && npm run check && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "svelte-check --workspace src --tsconfig ../tsconfig.json --compiler-warnings state_referenced_locally:ignore --fail-on-warnings",
+    "preview": "node preview/build.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.12",
+    "@types/sql.js": "^1.16.1",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "esbuild-svelte": "^0.9.5",
+    "jsdom": "^29.1.1",
+    "lucide": "^1.90.0",
+    "obsidian": "^1.16.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "svelte-preprocess": "^6.0.6",
+    "tslib": "^2.9.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "d3-force-3d": "^3.0.8",
+    "force-graph": "^1.52.1",
+    "sql.js": "^1.17.0"
+  }
+}

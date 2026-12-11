@@ -1,0 +1,26 @@
+site_name: Junkyard
+docs_dir: docs
+theme:
+  name: material
+  features: [navigation.sections, content.code.copy]
+nav:
+  - Overview: index.md
+  - Getting started: getting-started.md
+  - Development: development.md
+  - Views:
+      - Junkyard: features/junkyard.md
+      - Lanes: features/lanes.md
+      - Timeline: features/timeline.md
+  - Concepts:
+      - Tasks and notes: features/tasks.md
+      - Cards: features/cards.md
+      - Pull: features/pull.md
+      - Locks, Routines and Breaks: features/locks-routines-breaks.md
+      - History and timesheets: features/history.md
+      - Backups: features/backups.md
+  - Settings reference: settings.md
+  - Decisions:
+      - Standalone plugin: adr/0001-standalone-plugin.md
+      - Svelte and force-graph: adr/0002-svelte-and-force-graph.md
+      - Notes, SQLite and History: adr/0003-notes-as-truth-sqlite-for-index-and-history.md
+markdown_extensions: [admonition, tables, toc]
