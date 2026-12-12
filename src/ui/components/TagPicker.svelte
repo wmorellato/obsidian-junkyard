@@ -12,6 +12,7 @@
     allowCreate = true,
     autofocus = false,
     label,
+    onchange,
   }: {
     selected: string[];
     known: string[];
@@ -20,7 +21,14 @@
     autofocus?: boolean;
     /** Accessible name when there is no visible label. */
     label?: string;
+    /** Called with the new list whenever tags are added or removed (for one-way use). */
+    onchange?: (tags: string[]) => void;
   } = $props();
+
+  function commit(next: string[]) {
+    selected = next;
+    onchange?.(next);
+  }
 
   const id = `jy-tags-${++instances}`;
   let query = $state("");
@@ -71,14 +79,14 @@
 
   function add(tag: string) {
     const t = normalizeTag(tag);
-    if (t && !selected.includes(t)) selected = [...selected, t];
+    if (t && !selected.includes(t)) commit([...selected, t]);
     query = "";
     active = 0;
     navigated = false;
   }
 
   function remove(tag: string) {
-    selected = selected.filter((t) => t !== tag);
+    commit(selected.filter((t) => t !== tag));
     input.focus();
   }
 
@@ -107,7 +115,7 @@
       e.preventDefault();
       add(options[active]!);
     } else if (e.key === "Backspace" && query === "" && selected.length) {
-      selected = selected.slice(0, -1);
+      commit(selected.slice(0, -1));
     } else if (e.key === "Escape" && showMenu) {
       e.stopPropagation();
       e.preventDefault();

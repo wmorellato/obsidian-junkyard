@@ -1,4 +1,5 @@
-import { Notice, normalizePath, Plugin, type WorkspaceLeaf } from "obsidian";
+import { type Editor, MarkdownRenderChild, Notice, normalizePath, Plugin, TFile, type WorkspaceLeaf } from "obsidian";
+import { mount, unmount } from "svelte";
 import { get, writable, type Writable } from "svelte/store";
 import { HistoryRecorder } from "./app/history";
 import { PlanningService, type RoutineFillLedger } from "./app/planningService";
@@ -6,6 +7,9 @@ import { TaskService } from "./app/taskService";
 import { TimelineService } from "./app/timelineService";
 import { addDays, toIsoDate, weekDates } from "./domain/dates";
 import type { IsoDate, Task } from "./domain/task";
+import { formatQuery, presetQuery } from "./domain/query";
+import QueryBlock from "./ui/components/QueryBlock.svelte";
+import { ReportsView, VIEW_REPORTS } from "./ui/views/reportsView";
 import { runDailyBackup } from "./infra/backups";
 import { SqliteStore } from "./infra/sqliteStore";
 import { VaultTaskRepository } from "./infra/vaultRepository";
@@ -72,19 +76,45 @@ export default class JunkyardPlugin extends Plugin {
       openLanes: (date) => void this.activate(VIEW_LANES, { date }),
       moveDialog: (t) => new MoveModal(this.app, this.ctx, t).open(),
       notify: (m, undo) => notice(m, undo),
+      saveNote: (name, content) => this.saveNote(name, content),
+      openReports: (queryText) => void this.activate(VIEW_REPORTS, queryText ? { query: queryText } : {}),
+      focusDate: writable<IsoDate | null>(null),
     };
 
     this.registerView(VIEW_JUNKYARD, (leaf) => new JunkyardView(leaf, this.ctx));
     this.registerView(VIEW_LANES, (leaf) => new LanesView(leaf, this.ctx));
     this.registerView(VIEW_TIMELINE, (leaf) => new TimelineView(leaf, this.ctx));
+    this.registerView(VIEW_REPORTS, (leaf) => new ReportsView(leaf, this.ctx));
+
+    // ```junkyard``` blocks in any note render a live table of matching tasks.
+    this.registerMarkdownCodeBlockProcessor("junkyard", (source, el, mdCtx) => {
+      const child = new MarkdownRenderChild(el);
+      let instance: ReturnType<typeof mount> | undefined;
+      child.onload = () => {
+        instance = mount(QueryBlock, { target: el, props: { ctx: this.ctx, source } });
+      };
+      child.onunload = () => {
+        if (instance) void unmount(instance);
+      };
+      mdCtx.addChild(child);
+    });
 
     this.addRibbonIcon("recycle", "Open Junkyard", () => void this.activate(VIEW_JUNKYARD));
     this.addRibbonIcon("columns-3", "Open Lanes", () => void this.activate(VIEW_LANES));
     this.addRibbonIcon("calendar-clock", "Open Timeline", () => void this.activate(VIEW_TIMELINE));
+    this.addRibbonIcon("table", "Open Reports", () => void this.activate(VIEW_REPORTS));
     this.addCommand({ id: "open-junkyard", name: "Open Junkyard", callback: () => void this.activate(VIEW_JUNKYARD) });
     this.addCommand({ id: "open-lanes", name: "Open Lanes", callback: () => void this.activate(VIEW_LANES) });
     this.addCommand({ id: "open-timeline", name: "Open Timeline", callback: () => void this.activate(VIEW_TIMELINE) });
     this.addCommand({ id: "new-task", name: "New task", callback: () => this.ctx.newTask() });
+    this.addCommand({ id: "open-reports", name: "Open Reports", callback: () => void this.activate(VIEW_REPORTS) });
+    this.addCommand({ id: "open-planner", name: "Open planner layout", callback: () => void this.openPlanner() });
+    this.addCommand({
+      id: "insert-query",
+      name: "Insert query block",
+      editorCallback: (editor: Editor) =>
+        editor.replaceSelection(`\`\`\`junkyard\n${formatQuery(presetQuery("finished-last-month"))}\n\`\`\`\n`),
+    });
     this.addCommand({ id: "pull-into-today", name: "Pull into today…", callback: () => this.ctx.pullDialog(this.ctx.today()) });
     this.addCommand({
       id: "send-today-to-timeline",
@@ -189,6 +219,30 @@ export default class JunkyardPlugin extends Plugin {
         await this.saveData(this.data);
       },
     };
+  }
+
+  /** Lanes in the centre, the Junkyard graph on the left, the Timeline on the right. */
+  private async openPlanner() {
+    const { workspace } = this.app;
+    for (const type of [VIEW_LANES, VIEW_TIMELINE, VIEW_JUNKYARD]) workspace.detachLeavesOfType(type);
+    const lanes = workspace.getLeaf("tab");
+    await lanes.setViewState({ type: VIEW_LANES, active: true });
+    const timeline = workspace.createLeafBySplit(lanes, "vertical");
+    await timeline.setViewState({ type: VIEW_TIMELINE });
+    const graph = workspace.createLeafBySplit(lanes, "vertical", true);
+    await graph.setViewState({ type: VIEW_JUNKYARD });
+    workspace.setActiveLeaf(lanes, { focus: true });
+  }
+
+  private async saveNote(name: string, content: string) {
+    const folder = normalizePath(get(this.settingsStore).reportsFolder);
+    if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
+    const base = name.replace(/[\\/:*?"<>|#^[\]]/g, " ").trim() || "Report";
+    let path = normalizePath(`${folder}/${base}.md`);
+    for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = normalizePath(`${folder}/${base} (${n}).md`);
+    const file = await this.app.vault.create(path, content);
+    if (file instanceof TFile) await this.app.workspace.getLeaf("tab").openFile(file);
+    new Notice(`Saved ${path}`);
   }
 
   private async activate(type: string, state: Record<string, unknown> = {}) {

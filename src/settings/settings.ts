@@ -27,6 +27,7 @@ export interface JunkyardSettings {
   taskFolder: string;
   backupFolder: string;
   backupRetention: number;
+  reportsFolder: string;
 
   // Tasks
   defaultPriority: Priority;
@@ -46,6 +47,8 @@ export interface JunkyardSettings {
   laneDateFormat: string;
   /** Moment.js format for creation dates on cards. */
   createdDateFormat: string;
+  /** Moment.js format for dates in Reports and query blocks. */
+  reportDateFormat: string;
   priorityColors: Record<Priority, string>;
   /** Priority badges show only for priorities at or above this one (1 = only P1). 4 shows all. */
   showPriorityUpTo: Priority;
@@ -74,6 +77,7 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   taskFolder: "Junkyard/Tasks",
   backupFolder: "Junkyard/Backups",
   backupRetention: 7,
+  reportsFolder: "Junkyard/Reports",
 
   defaultPriority: 3,
   defaultDuration: 60,
@@ -91,6 +95,7 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   cardDescriptionLines: 2,
   laneDateFormat: "ddd D MMM",
   createdDateFormat: "D MMM YYYY",
+  reportDateFormat: "ddd D MMM YYYY",
   priorityColors: { 1: "#d9534f", 2: "#f0ad4e", 3: "#5bc0de", 4: "#9e9e9e" },
   showPriorityUpTo: 2,
   showCreatedDate: false,

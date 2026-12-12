@@ -113,6 +113,25 @@
     </button>
   </header>
 
+  <!-- Key details first, right under the title: priority, deadline, pin, then tags. -->
+  <div class="jy-card-meta">
+    {#if showPriority}
+      <span class="jy-priority" style:--jy-priority-color={$settings.priorityColors[task.priority]} title={`Priority ${task.priority}`}>{priorityLabel(task.priority)}</span>
+    {/if}
+    {#if deadline}
+      <span class="jy-deadline" data-state={deadline.state}><Icon name="flag" />{deadline.label}</span>
+    {/if}
+    {#if task.pinned}<span class="jy-pinned" title="Pinned: a Pull never removes it"><Icon name="pin" /></span>{/if}
+    {#if task.tags.length}
+      <ul class="jy-card-tags" aria-label="Tags">
+        {#each task.tags as tag (tag)}<li class="jy-tag">#{tag}</li>{/each}
+      </ul>
+    {/if}
+    {#if $settings.showCreatedDate}
+      <span class="jy-created" title="Created">{formatDate(task.created, createdFormat)}</span>
+    {/if}
+  </div>
+
   {#if descriptionLines > 0}
     <!-- Always rendered (empty when there's no description) so every card keeps the same height. -->
     <p class="jy-card-desc" bind:this={descEl}>{task.description}</p>
@@ -122,21 +141,4 @@
       {expanded ? "Show less" : "Show more"}
     </button>
   {/if}
-
-  <ul class="jy-card-tags" aria-label="Tags">
-    {#each task.tags as tag (tag)}<li class="jy-tag">#{tag}</li>{/each}
-  </ul>
-
-  <footer class="jy-card-meta">
-    {#if showPriority}
-      <span class="jy-priority" style:--jy-priority-color={$settings.priorityColors[task.priority]} title={`Priority ${task.priority}`}>{priorityLabel(task.priority)}</span>
-    {/if}
-    {#if deadline}
-      <span class="jy-deadline" data-state={deadline.state}><Icon name="flag" />{deadline.label}</span>
-    {/if}
-    {#if task.pinned}<span class="jy-pinned" title="Pinned: a Pull never removes it"><Icon name="pin" /></span>{/if}
-    {#if $settings.showCreatedDate}
-      <span class="jy-created" title="Created">{formatDate(task.created, createdFormat)}</span>
-    {/if}
-  </footer>
 </article>

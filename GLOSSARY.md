@@ -82,6 +82,10 @@ _Avoid_: Export, dump
 
 ### Record
 
+**Report**:
+A table of Tasks chosen by a query (status, date range, Tags), grouped by day, week, month or Tag; saved as a fixed table or as a live query block.
+_Avoid_: Export, view, search
+
 **History**:
 The permanent log of every action performed on Tasks (creation, move, pull, scheduling, completion, deletion).
 _Avoid_: Audit log, activity

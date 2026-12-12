@@ -53,6 +53,14 @@ export class JunkyardSettingTab extends PluginSettingTab {
       .setDesc("One copy of the database per day is written here. Use a folder that your sync or git setup includes.")
       .addText((t) => t.setPlaceholder(DEFAULT_SETTINGS.backupFolder).setValue(this.s.backupFolder).onChange((v) => this.save({ backupFolder: v.trim() || DEFAULT_SETTINGS.backupFolder })));
     new Setting(el)
+      .setName("Reports folder")
+      .setDesc("Where Reports saves notes (tables and live query notes).")
+      .addText((t) => t.setPlaceholder(DEFAULT_SETTINGS.reportsFolder).setValue(this.s.reportsFolder).onChange((v) => this.save({ reportsFolder: v.trim() || DEFAULT_SETTINGS.reportsFolder })));
+    new Setting(el)
+      .setName("Report date format")
+      .setDesc("Moment.js format for dates in Reports and query blocks.")
+      .addMomentFormat((m) => m.setDefaultFormat(DEFAULT_SETTINGS.reportDateFormat).setValue(this.s.reportDateFormat).onChange((v) => this.save({ reportDateFormat: v || DEFAULT_SETTINGS.reportDateFormat })));
+    new Setting(el)
       .setName("Backups to keep")
       .setDesc("Older daily backups are deleted.")
       .addSlider((s) => s.setLimits(1, 60, 1).setValue(this.s.backupRetention).setDynamicTooltip().onChange((v) => this.save({ backupRetention: v })));

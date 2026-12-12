@@ -1,5 +1,5 @@
 import type { App } from "obsidian";
-import type { Readable } from "svelte/store";
+import type { Readable, Writable } from "svelte/store";
 import type { PlanningService } from "../app/planningService";
 import type { TaskService } from "../app/taskService";
 import type { TimelineService } from "../app/timelineService";
@@ -24,6 +24,12 @@ export interface JunkyardContext {
   openTimeline(date: IsoDate): void;
   openLanes(date?: IsoDate): void;
   moveDialog(task: Task): void;
+  /** Creates a note in the reports folder (unique name) and opens it. */
+  saveNote(name: string, content: string): Promise<void>;
+  /** Opens the Reports view, optionally with a query in block-text form. */
+  openReports(queryText?: string): void;
+  /** Date the Lanes last pointed at; the Timeline follows it. */
+  focusDate: Writable<IsoDate | null>;
   /** Shows a notice; with `undo`, the notice carries an Undo button. */
   notify(message: string, undo?: () => void | Promise<void>): void;
 }

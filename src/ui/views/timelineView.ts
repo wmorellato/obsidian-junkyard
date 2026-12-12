@@ -18,4 +18,10 @@ export class TimelineView extends SvelteView {
   getIcon() {
     return "calendar-clock";
   }
+
+  async onOpen() {
+    await super.onOpen();
+    // Follow the day picked in the Lanes (e.g. in the planner layout).
+    this.register(this.ctx.focusDate.subscribe((d) => d && this.date.set(d)));
+  }
 }

@@ -143,7 +143,9 @@
       <Icon name={collapsed ? "chevrons-left-right" : "chevrons-right-left"} />
     </button>
     <h3 class="jy-lane-title">
-      {formatDate(date, dateFormat)}
+      <button type="button" class="jy-lane-title-btn" title="Show this day on the Timeline" onclick={() => ctx.focusDate.set(date)}>
+        {formatDate(date, dateFormat)}
+      </button>
       {#if isToday}<span class="jy-badge">Today</span>{/if}
     </h3>
     {#if !collapsed}

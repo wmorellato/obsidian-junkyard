@@ -7,12 +7,15 @@ import { MemoryHistoryLog, MemoryTaskRepository } from "../src/app/memoryReposit
 import { PlanningService } from "../src/app/planningService";
 import { TaskService } from "../src/app/taskService";
 import { TimelineService } from "../src/app/timelineService";
-import { addDays, toIsoDate } from "../src/domain/dates";
+import { addDays, fromIsoDate, toIsoDate } from "../src/domain/dates";
 import type { Task } from "../src/domain/task";
 import { DEFAULT_SETTINGS } from "../src/settings/settings";
 import ColorForm from "../src/ui/components/ColorForm.svelte";
 import Junkyard from "../src/ui/components/Junkyard.svelte";
 import Lanes from "../src/ui/components/Lanes.svelte";
+import QueryBlock from "../src/ui/components/QueryBlock.svelte";
+import Reports from "../src/ui/components/Reports.svelte";
+import { presetQuery } from "../src/domain/query";
 import MoveForm from "../src/ui/components/MoveForm.svelte";
 import PullForm from "../src/ui/components/PullForm.svelte";
 import TaskForm from "../src/ui/components/TaskForm.svelte";
@@ -49,6 +52,14 @@ const tasks: Task[] = [
   t("Sketch Timeline zoom", ["ui", "design", "focus"]),
   t("Benchmark pull ordering", ["backend", "perf"], { priority: 3 }),
   t("Old idea nobody wants", ["misc"], { status: "scrapheap" }),
+  ...[3, 3, 5, 9, 12, 12, 12, 18, 21, 27].map((day, i) =>
+    t(["Ship invoices", "Review PR #42", "Fix login bug", "Sprint demo", "Write ADR", "Pair on search", "Update docs", "Release 1.4", "Retro notes", "Refactor pull"][i]!,
+      [["backend"], ["review"], ["backend", "tests"], ["meeting"], ["writing"], ["backend", "search"], ["writing"], ["release"], ["meeting"], ["backend"]][i]!,
+      { status: "warehouse", completed: new Date(fromIsoDate(today).getFullYear(), fromIsoDate(today).getMonth() - 1, day, 9 + i, 15).toISOString(),
+        scheduled: { start: (9 + i) * 60, end: (10 + i) * 60, fixed: false } })),
+  ...[1, 4, 8].map((day, i) =>
+    t(["Plan Q1", "Customer call notes", "Tidy backlog"][i]!, [["planning"], ["meeting"], ["chore"]][i]!,
+      { status: "warehouse", completed: new Date(fromIsoDate(today).getFullYear(), fromIsoDate(today).getMonth(), day, 14, 30).toISOString() })),
 ];
 
 const settings = writable({
@@ -89,6 +100,9 @@ const ctx: JunkyardContext = {
   openTimeline: log("open timeline"),
   openLanes: log("open lanes"),
   moveDialog: log("move dialog"),
+  saveNote: async (name) => console.log(`[preview] save note ${name}`),
+  openReports: log("open reports"),
+  focusDate: writable(null),
   notify,
 };
 
@@ -117,3 +131,9 @@ if (view === "edit") mount(TaskForm, { target: shell("modal", "Edit task"), prop
 if (view === "pull") mount(PullForm, { target: shell("modal", "Pull into today"), props: { ctx, date: today, presetTags: ["backend"], close: log("close") } });
 if (view === "color") mount(ColorForm, { target: shell("modal", "Colour for today"), props: { ctx, date: today, close: log("close") } });
 if (view === "move") mount(MoveForm, { target: shell("modal", "Move “Interview candidate”"), props: { ctx, task: repo.all().find((x) => x.title === "Interview candidate")!, close: log("close") } });
+if (view === "reports") mount(Reports, { target: shell("view", ""), props: { ctx, query: writable(presetQuery("finished-last-month")) } });
+if (view === "block") {
+  const root = document.getElementById("app")!;
+  root.innerHTML = `<div class="markdown-preview-view markdown-rendered" style="padding:32px;max-width:760px"><h2>Timesheet</h2><p>Everything I finished this month.</p><div id="block"></div></div>`;
+  mount(QueryBlock, { target: document.getElementById("block")!, props: { ctx, source: "status: done\ndate: completed\nrange: this-month\ngroup: day\ncolumns: title, tags, completed" } });
+}

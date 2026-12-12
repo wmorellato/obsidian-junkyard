@@ -4,6 +4,8 @@ import { get, writable } from "svelte/store";
 import { beforeAll, describe, expect, it } from "vitest";
 import Lanes from "../../src/ui/components/Lanes.svelte";
 import Timeline from "../../src/ui/components/Timeline.svelte";
+import Reports from "../../src/ui/components/Reports.svelte";
+import { presetQuery } from "../../src/domain/query";
 import type { JunkyardContext } from "../../src/ui/context";
 import { harness } from "../app/harness";
 import { task } from "../domain/factory";
@@ -42,6 +44,10 @@ function context(today: string) {
     colorDialog: noop,
     openTimeline: noop,
     openLanes: noop,
+    moveDialog: noop,
+    saveNote: async () => {},
+    openReports: noop,
+    focusDate: writable(null),
     notify: noop,
   } as unknown as JunkyardContext;
   return { ctx, h, tasks };
@@ -68,6 +74,20 @@ describe("views mount", () => {
     const app = mount(Timeline, { target, props: { ctx, date: writable(today) } });
     flushSync();
     expect(target.querySelector(".jy-block")?.textContent).toContain("Alpha");
+    unmount(app);
+  });
+
+  it("Reports lists tasks finished in the chosen range, grouped by day", () => {
+    const today = "2026-01-12";
+    const { ctx, h } = context(today);
+    void h.taskService.complete("a");
+    flushSync();
+    const target = document.createElement("div");
+    const query = writable({ ...presetQuery("finished-this-week"), range: "any" });
+    const app = mount(Reports, { target, props: { ctx, query } });
+    flushSync();
+    expect(target.querySelector(".jy-results-summary")?.textContent).toContain("1 task");
+    expect(target.querySelector(".jy-table")?.textContent).toContain("Alpha");
     unmount(app);
   });
 
