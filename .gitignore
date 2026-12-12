@@ -1,0 +1,10 @@
+node_modules/
+references/
+main.js
+styles.css
+*.db
+data.json
+coverage/
+preview/dist/
+.DS_Store
+site/
