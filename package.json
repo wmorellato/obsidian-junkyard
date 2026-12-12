@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "check": "svelte-check --workspace src --tsconfig ../tsconfig.json --compiler-warnings state_referenced_locally:ignore --fail-on-warnings",
     "preview": "node preview/build.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "version": "node scripts/version-bump.mjs && git add manifest.json versions.json"
   },
   "license": "GPL-3.0-or-later",
   "devDependencies": {
