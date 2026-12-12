@@ -10,7 +10,8 @@ const prod = process.argv[2] === "production";
 
 // Set OBSIDIAN_VAULT to a test vault to build straight into its plugin folder (see docs/development.md).
 const vault = process.env.OBSIDIAN_VAULT;
-const outdir = vault ? path.join(vault, ".obsidian", "plugins", "junkyard") : ".";
+const { id } = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+const outdir = vault ? path.join(vault, ".obsidian", "plugins", id) : ".";
 if (vault) {
   if (!fs.existsSync(path.join(vault, ".obsidian"))) {
     console.error(`OBSIDIAN_VAULT=${vault} is not a vault (no .obsidian folder).`);

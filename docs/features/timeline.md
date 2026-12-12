@@ -2,6 +2,8 @@
 
 One day, hour by hour. The shaded area shows your **Working Hours**. **Locks** appear as grey bands and **Routines** as dashed bands; their names and tags sit in a column on the left so task blocks never cover them. A red line marks the current time.
 
+![Timeline for one day: a Routine at 09:00, Lunch as a Lock, and task blocks around them](../assets/screenshots/timeline.png)
+
 ## Sending a Lane
 
 **Send to Timeline**, from the Timeline toolbar, a Lane's menu or the **Send today's Lane to the Timeline** command, places the Lane's open tasks **in Lane order**:

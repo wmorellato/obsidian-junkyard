@@ -2,6 +2,8 @@
 
 One Lane per **calendar date**, for one week at a time. Use the arrows to move between weeks and **This week** to come back. Today's Lane has a stronger border and a *Today* badge.
 
+![Lanes view for one week, with the Junkyard drawer on the left](../assets/screenshots/lanes.png)
+
 ## Moving tasks
 
 - **Drag** a card to reorder it within a Lane or to move it to another Lane. A card you place by hand is **Pinned**: a later Pull won't remove it.
@@ -11,6 +13,8 @@ One Lane per **calendar date**, for one week at a time. Use the arrows to move b
 - Past Lanes are read-only. When Obsidian opens, unfinished tasks from past dates go back to the Junkyard automatically, each recorded in History as `rolled-over`.
 
 ## Lane menu (⋯)
+
+Click a Lane's **date** to show that day on any open Timeline (handy in the planner layout).
 
 | Item | What it does |
 |---|---|

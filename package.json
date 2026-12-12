@@ -11,9 +11,10 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "check": "svelte-check --workspace src --tsconfig ../tsconfig.json --compiler-warnings state_referenced_locally:ignore --fail-on-warnings",
-    "preview": "node preview/build.mjs"
+    "preview": "node preview/build.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "devDependencies": {
     "@electron/asar": "^4.3.4",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -26,6 +27,7 @@
     "jsdom": "^29.1.1",
     "lucide": "^1.90.0",
     "obsidian": "^1.16.0",
+    "playwright": "^1.66.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "svelte-preprocess": "^6.0.6",

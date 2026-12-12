@@ -1,4 +1,9 @@
 site_name: Junkyard
+site_description: Tag-driven day planning for Obsidian.
+site_url: https://wmorellato.github.io/obsidian-junkyard/
+repo_url: https://github.com/wmorellato/obsidian-junkyard
+repo_name: wmorellato/obsidian-junkyard
+edit_uri: edit/main/docs/
 docs_dir: docs
 theme:
   name: material
@@ -11,6 +16,7 @@ nav:
       - Junkyard: features/junkyard.md
       - Lanes: features/lanes.md
       - Timeline: features/timeline.md
+      - Reports: features/reports.md
   - Concepts:
       - Tasks and notes: features/tasks.md
       - Cards: features/cards.md
@@ -19,8 +25,16 @@ nav:
       - History and timesheets: features/history.md
       - Backups: features/backups.md
   - Settings reference: settings.md
+  - Glossary: glossary.md
   - Decisions:
       - Standalone plugin: adr/0001-standalone-plugin.md
       - Svelte and force-graph: adr/0002-svelte-and-force-graph.md
       - Notes, SQLite and History: adr/0003-notes-as-truth-sqlite-for-index-and-history.md
-markdown_extensions: [admonition, tables, toc]
+markdown_extensions:
+  - admonition
+  - tables
+  - toc
+  - attr_list
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true

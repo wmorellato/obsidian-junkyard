@@ -31,6 +31,16 @@ cd preview/dist && python3 -m http.server 8000
 
 The preview mounts the real views on sample data, styled with Obsidian's own `app.css` (read from your Obsidian install; set `OBSIDIAN_ASAR` if it isn't at `/opt/Obsidian/resources/obsidian.asar`). Views: `lanes`, `timeline`, `junkyard`, `task`, `edit`, `pull`, `move`, `color`; themes: `light`, `dark`; pin the date with `today=2026-12-14`. Menus and notices only log to the console.
 
+## Documentation screenshots
+
+```bash
+npm run screenshots              # all of them
+npm run screenshots lanes pull   # only some
+THEMES=light,dark npm run screenshots
+```
+
+The script rebuilds the preview, serves it, and uses Playwright's headless Chromium to capture each view into `docs/assets/screenshots/`. The date is pinned to Monday 14 Dec 2026, so the images only change when the UI does. Rerun it after UI changes and commit the PNGs. The shot list and viewport sizes are at the top of `scripts/screenshots.mjs`. The first time, download the browser with `npx playwright install chromium`.
+
 ## Why not a symlink?
 
 You can symlink the repo, or a build folder, into `.obsidian/plugins/junkyard` instead. Hot Reload follows directory symlinks but not file symlinks. Building into the vault keeps `node_modules` out of the vault and works the same on every OS. A symlink on Windows needs an administrator terminal.

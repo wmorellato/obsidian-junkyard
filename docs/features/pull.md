@@ -2,6 +2,8 @@
 
 A **Pull** fills one Lane from the Junkyard with tasks carrying **all** of the chosen tags.
 
+![Pull dialog previewing what stays, what comes in and what goes back](../assets/screenshots/pull.png)
+
 1. Tasks already in the Lane that are **Pinned**, or that carry all the tags, **stay**.
 2. The rest **go back** to the Junkyard.
 3. The free room (the Lane limit minus what stayed) is filled from the Junkyard in this order:

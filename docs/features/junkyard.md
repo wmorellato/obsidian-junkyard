@@ -2,6 +2,8 @@
 
 A graph of every open task in the Junkyard. **Tags are solid hub nodes** sized by how many tasks carry them, and each **task is a ring** linked to its tags, so tasks that share tags cluster together. Colours follow your theme, like Obsidian's graph view; your accent colour marks what's selected. Task labels appear once you zoom in, or when the task is selected.
 
+![Junkyard graph: tags as solid hubs, tasks as rings linked to their tags](../assets/screenshots/junkyard.png)
+
 Keyboard and screen-reader users get the same tag selection as a list of checkboxes behind the graph.
 
 ## Selecting

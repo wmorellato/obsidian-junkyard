@@ -7,6 +7,8 @@ All settings are in *Settings → Junkyard*. **Reset all settings**, at the bott
 | Storage | Task folder | `Junkyard/Tasks` | [Tasks](features/tasks.md) |
 | Storage | Backup folder | `Junkyard/Backups` | [Backups](features/backups.md) |
 | Storage | Backups to keep | 7 | [Backups](features/backups.md) |
+| Storage | Reports folder | `Junkyard/Reports` | [Reports](features/reports.md) |
+| Storage | Report date format | `ddd D MMM YYYY` | [Reports](features/reports.md) |
 | Tasks | Default priority | P3 | [Tasks](features/tasks.md) |
 | Tasks | Default duration | 60 min | [Locks, Routines and Breaks](features/locks-routines-breaks.md) |
 | Tasks | Break | 10 min | [Locks, Routines and Breaks](features/locks-routines-breaks.md#breaks) |

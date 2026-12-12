@@ -46,6 +46,8 @@ The Warehouse and Scrapheap are statuses, not folders, so links to a task note n
 
 **Junkyard: New task**, or **New task** in any view, opens the task form. The **Tags** field suggests tags already used on tasks. Type a new name and press Enter to create a new tag. Right-click a card and choose **Edit…** to change a task later.
 
+![New task form](../assets/screenshots/task-form.png){ width="480" }
+
 ## Settings
 
 | Setting | Effect |
