@@ -1,0 +1,1428 @@
+/*
+ * Junkyard styles. Everything builds on Obsidian's theme variables, so light/dark mode and community
+ * themes apply automatically. Classes are prefixed `jy-` so snippets can target them safely.
+ */
+
+.jy-view,
+.jy-modal {
+  --jy-radius: var(--radius-m, 8px);
+  --jy-gap: var(--size-4-2, 8px);
+  --jy-lane-width: 272px;
+  --jy-card-pad: var(--size-4-3, 12px);
+  --jy-line: 1.4;
+  --jy-surface: var(--background-primary);
+  --jy-surface-2: var(--background-secondary);
+  --jy-border: var(--background-modifier-border);
+  --jy-accent: var(--interactive-accent);
+  --jy-focus: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.jy-view {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+
+.jy-view ::selection {
+  background: color-mix(in srgb, var(--jy-accent) 30%, transparent);
+}
+
+.jy-view :is(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--jy-focus);
+}
+
+.jy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.jy-icon svg {
+  width: var(--icon-s, 16px);
+  height: var(--icon-s, 16px);
+}
+
+.jy-muted {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+}
+
+/* ---------- Toolbar & shared controls ---------- */
+
+.jy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-4);
+  border-bottom: 1px solid var(--jy-border);
+  background: var(--jy-surface-2);
+}
+.jy-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+.jy-grow {
+  flex: 1 1 220px;
+  color: var(--text-muted);
+}
+.jy-toolbar-title {
+  margin: 0 0 0 var(--size-4-2);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+
+.jy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
+  white-space: nowrap;
+}
+.jy-btn.is-active {
+  background: var(--background-modifier-active-hover);
+  color: var(--text-normal);
+}
+.jy-btn.mod-warning {
+  color: var(--text-error);
+}
+.jy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jy-link {
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  height: auto;
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.jy-search {
+  min-width: 160px;
+  flex: 1;
+}
+
+.jy-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--jy-border);
+}
+.jy-segmented button {
+  background: transparent;
+  box-shadow: none;
+  height: auto;
+  padding: var(--size-4-1) var(--size-4-3);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  gap: var(--size-4-1);
+  display: inline-flex;
+  align-items: center;
+}
+.jy-segmented button:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+.jy-segmented button.is-active {
+  background: var(--jy-surface);
+  color: var(--text-normal);
+  box-shadow: var(--shadow-s);
+}
+
+.jy-badge {
+  margin-left: var(--size-4-2);
+  padding: 1px var(--size-4-2);
+  border-radius: var(--radius-l);
+  background: var(--jy-accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  vertical-align: middle;
+}
+
+.jy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--size-4-2);
+  border-radius: var(--radius-l);
+  background: var(--tag-background, var(--background-modifier-hover));
+  color: var(--tag-color, var(--text-accent));
+  font-size: var(--font-ui-smaller);
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.jy-tag.is-removable {
+  cursor: pointer;
+  border: none;
+  box-shadow: none;
+  height: auto;
+}
+.jy-tag-x {
+  all: unset;
+  cursor: pointer;
+  padding-left: 2px;
+  opacity: 0.6;
+}
+.jy-tag-x:hover {
+  opacity: 1;
+}
+
+.jy-empty {
+  margin: var(--size-4-4) auto;
+  max-width: 40ch;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.jy-empty p {
+  margin: 0 0 var(--size-4-1);
+}
+.jy-empty.is-large {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.jy-empty.is-large .jy-icon svg {
+  width: 40px;
+  height: 40px;
+  color: var(--text-faint);
+}
+.jy-empty.is-large h3 {
+  margin: var(--size-4-2) 0 0;
+  color: var(--text-normal);
+}
+
+.jy-hint {
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-4);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  text-align: center;
+  border-top: 1px solid var(--jy-border);
+}
+
+/* ---------- Tag picker ---------- */
+
+.jy-tagpicker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.jy-tagpicker-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  min-height: var(--input-height);
+  padding: 2px var(--size-4-2);
+  border: 1px solid var(--jy-border);
+  border-radius: var(--input-radius, var(--radius-s));
+  background: var(--background-modifier-form-field);
+}
+.jy-tagpicker-field:focus-within {
+  box-shadow: var(--jy-focus, 0 0 0 2px var(--background-modifier-border-focus));
+}
+.jy-tagpicker-field input {
+  flex: 1;
+  min-width: 80px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0;
+  height: calc(var(--input-height) - 6px);
+}
+.jy-tagpicker-menu {
+  /* Fixed (positioned from the field in script) so a dialog's scrolling body can't clip it. */
+  position: fixed;
+  z-index: var(--layer-menu, 65);
+  margin: 0;
+  padding: var(--size-4-1);
+  list-style: none;
+  background: var(--background-primary);
+  border: 1px solid var(--jy-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-l);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.jy-tagpicker-menu li {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+.jy-tagpicker-menu li.is-active {
+  background: var(--background-modifier-hover);
+}
+
+/* ---------- Junkyard (graph) ---------- */
+
+.jy-junkyard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+.jy-graph {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+.jy-graph:active {
+  cursor: grabbing;
+}
+.jy-graph-box {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid var(--jy-accent);
+  background: color-mix(in srgb, var(--jy-accent) 12%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.jy-selection {
+  position: absolute;
+  left: 50%;
+  bottom: var(--size-4-4);
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3);
+  background: var(--background-primary);
+  border: 1px solid var(--jy-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  animation: jy-rise 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jy-selection-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+}
+.jy-field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+@keyframes jy-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.jy-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--size-4-2) var(--size-4-4);
+}
+.jy-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--jy-border);
+  font-size: var(--font-ui-small);
+}
+.jy-list-title {
+  all: unset;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jy-list-title:hover {
+  color: var(--text-accent);
+}
+.jy-list-tags {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Lanes ---------- */
+
+.jy-lanes {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.jy-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.jy-lane-row {
+  flex: 1;
+  display: flex;
+  gap: var(--size-4-3);
+  padding: var(--size-4-3) var(--size-4-4);
+  overflow-x: auto;
+  align-items: flex-start;
+}
+
+.jy-lane {
+  flex: 0 0 var(--jy-lane-width);
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  /* Square top corners: the weekday edge reads as a cap instead of fighting a curve. */
+  border-radius: 0 0 var(--jy-radius) var(--jy-radius);
+  background: var(--jy-surface-2);
+  border: 1px solid var(--jy-border);
+  /* The weekday colour appears only as this top edge and the dot in the title. */
+  border-top: 3px solid var(--jy-lane-color);
+  transition: flex-basis 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jy-lane.is-today {
+  border-color: var(--background-modifier-border-hover);
+  border-top-color: var(--jy-lane-color);
+  box-shadow: var(--shadow-s);
+}
+/* Past days recede by surface, not opacity, so their text keeps its contrast. */
+.jy-lane.is-past {
+  background: transparent;
+  border-top-color: color-mix(in srgb, var(--jy-lane-color) 45%, var(--jy-border));
+}
+.jy-lane.is-past .jy-lane-title {
+  color: var(--text-muted);
+}
+.jy-lane.is-refusing {
+  border-color: var(--background-modifier-error, var(--text-error));
+}
+.jy-lane-refusal {
+  padding: var(--size-4-2);
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-error);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  text-align: center;
+}
+.jy-lane.is-collapsed {
+  flex-basis: 44px;
+}
+
+.jy-lane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2) var(--size-4-2) var(--size-4-2) var(--size-4-1);
+  border-radius: 0;
+}
+.jy-lane-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jy-lane-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--size-4-2);
+  border-radius: 50%;
+  background: var(--jy-lane-color);
+  vertical-align: 1px;
+}
+.jy-lane.is-collapsed .jy-lane-head {
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--jy-radius);
+}
+.jy-lane.is-collapsed .jy-lane-title {
+  writing-mode: vertical-rl;
+  padding-top: var(--size-4-2);
+}
+.jy-lane.is-collapsed .jy-lane-title::before {
+  margin: 0 0 var(--size-4-2);
+}
+
+.jy-lane-count {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  padding: 0 var(--size-4-1);
+}
+.jy-lane-count.is-full {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+
+.jy-lane-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jy-gap);
+  padding: var(--size-4-2);
+  overflow-y: auto;
+  min-height: 72px;
+}
+.jy-card-slot.is-hidden {
+  display: none;
+}
+
+.jy-drop-marker {
+  height: 3px;
+  margin: -5px 2px -2px;
+  border-radius: 2px;
+  background: var(--jy-accent);
+}
+
+.jy-lane-done summary {
+  cursor: pointer;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  padding: var(--size-4-1) 0;
+}
+.jy-lane-done[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jy-gap);
+}
+
+/* Junkyard drawer on the Lanes board */
+.jy-drawer {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--jy-border);
+  background: var(--jy-surface-2);
+  transition: background-color 150ms ease-out;
+}
+.jy-drawer.is-drop {
+  background: color-mix(in srgb, var(--jy-accent) 10%, var(--jy-surface-2));
+}
+.jy-drawer-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3) var(--size-4-3) var(--size-4-2);
+}
+.jy-drawer-head h3 {
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+.jy-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--jy-gap);
+  padding: 0 var(--size-4-3) var(--size-4-3);
+}
+
+/* ---------- Card ---------- */
+
+.jy-card {
+  --jy-desc-lines: 3;
+  display: grid;
+  grid-template-areas: "head" "meta" "desc" "more";
+  grid-template-rows: auto auto calc(var(--jy-desc-lines) * 1em * var(--jy-line)) auto;
+  align-content: start;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2) var(--jy-card-pad) var(--size-4-2) var(--size-4-2);
+  background: var(--jy-surface);
+  border: 1px solid var(--jy-border);
+  border-radius: var(--radius-m);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  font-size: var(--font-ui-small);
+  line-height: var(--jy-line);
+  cursor: grab;
+  transition:
+    box-shadow 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.jy-card:hover {
+  border-color: var(--background-modifier-border-hover);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.jy-card:active {
+  cursor: grabbing;
+}
+.jy-card.is-expanded {
+  grid-template-rows: auto auto auto auto;
+}
+.jy-card.is-done {
+  cursor: default;
+  background: transparent;
+  box-shadow: none;
+}
+.jy-card.is-done .jy-card-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-faint);
+}
+
+.jy-card-head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  min-width: 0;
+}
+.jy-card-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-top: 1px;
+}
+.jy-card-menu {
+  opacity: 0.45;
+  transition: opacity 120ms ease-out;
+  padding: 0 !important;
+}
+.jy-card:hover .jy-card-menu,
+.jy-card-menu:focus-visible {
+  opacity: 1;
+}
+
+.jy-card-desc {
+  grid-area: desc;
+  margin: 0;
+  padding-left: 26px;
+  color: var(--text-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--jy-desc-lines);
+  white-space: pre-line;
+}
+.jy-card.is-expanded .jy-card-desc {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+.jy-card .jy-card-more {
+  all: unset;
+  background: none !important;
+  box-shadow: none !important;
+  grid-area: more;
+  justify-self: start;
+  margin-left: 26px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-accent);
+  cursor: pointer;
+}
+.jy-card-more:focus-visible {
+  box-shadow: var(--jy-focus);
+  border-radius: 2px;
+}
+
+.jy-card-tags {
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: var(--size-4-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+/* One line: priority, deadline, pin, tags. Overflowing tags fade out at the edge. */
+.jy-card-meta {
+  grid-area: meta;
+  min-height: 1.7em;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding-left: 26px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.jy-created {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.jy-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.jy-priority::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jy-priority-color, var(--text-muted));
+}
+
+.jy-deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.jy-deadline .jy-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.jy-deadline[data-state="overdue"] {
+  color: var(--text-error);
+  font-weight: var(--font-semibold);
+}
+.jy-deadline[data-state="today"] {
+  color: var(--text-warning, #e0912f);
+  font-weight: var(--font-semibold);
+}
+.jy-pinned .jy-icon svg {
+  width: 12px;
+  height: 12px;
+  color: var(--text-faint);
+}
+
+.jy-check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px !important;
+  padding: 0 !important;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--checkbox-border-color, var(--text-faint));
+  background: transparent !important;
+  box-shadow: none !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.jy-check:hover:not(:disabled) {
+  border-color: var(--jy-accent, var(--interactive-accent));
+}
+.jy-check.is-checked {
+  background: var(--jy-accent, var(--interactive-accent)) !important;
+  border-color: var(--jy-accent, var(--interactive-accent));
+  color: var(--text-on-accent);
+}
+.jy-check .jy-icon svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.jy-check:disabled {
+  cursor: default;
+}
+
+/* ---------- Timeline ---------- */
+
+.jy-timeline {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.jy-timeline-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--size-4-4) var(--size-4-4) var(--size-4-8) 0;
+}
+.jy-grid {
+  /* Left column of the grid holds Lock and Routine labels; blocks start after it. */
+  --jy-band-gutter: 128px;
+  position: relative;
+  margin-left: 64px;
+}
+.jy-working {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--jy-surface-2);
+  border-radius: var(--radius-s);
+}
+.jy-hour {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--jy-border);
+  pointer-events: none;
+}
+.jy-hour span {
+  position: absolute;
+  right: calc(100% + var(--size-4-2));
+  top: -0.7em;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.jy-band {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--size-4-1) var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  border-radius: var(--radius-s);
+  pointer-events: none;
+}
+.jy-band-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  max-width: calc(var(--jy-band-gutter) - var(--size-4-3));
+  font-weight: var(--font-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jy-band-tag {
+  max-width: calc(var(--jy-band-gutter) - var(--size-4-3));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jy-band .jy-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.jy-band.is-lock {
+  background: color-mix(in srgb, var(--text-faint) 16%, transparent);
+  color: var(--text-muted);
+}
+.jy-band.is-routine {
+  background: color-mix(in srgb, var(--jy-accent) 9%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--jy-accent) 45%, transparent);
+  color: var(--text-normal);
+}
+.jy-band.is-routine .jy-icon,
+.jy-band.is-routine .jy-band-tag {
+  color: var(--text-accent);
+}
+
+
+.jy-block {
+  position: absolute;
+  left: var(--jy-band-gutter);
+  right: var(--size-4-2);
+  display: flex;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) var(--size-4-2);
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--jy-lane-color) 12%, var(--jy-surface));
+  border: 1px solid color-mix(in srgb, var(--jy-lane-color) 65%, var(--jy-border));
+  font-size: var(--font-ui-smaller);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: box-shadow 150ms ease-out;
+}
+.jy-block:hover {
+  box-shadow: var(--shadow-s);
+}
+.jy-block.is-dragging {
+  cursor: grabbing;
+  z-index: 5;
+  box-shadow: var(--shadow-l);
+  transition: none;
+}
+.jy-block.is-done {
+  cursor: default;
+  background: var(--jy-surface-2);
+  border-color: var(--jy-border);
+  color: var(--text-muted);
+}
+.jy-block.is-done .jy-block-title {
+  text-decoration: line-through;
+}
+.jy-block.is-short {
+  align-items: center;
+}
+.jy-block.is-short .jy-block-body {
+  flex-direction: row;
+  gap: var(--size-4-2);
+}
+.jy-block.is-short .jy-block-tags {
+  display: none;
+}
+.jy-block-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.jy-block-title {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jy-block-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+}
+.jy-block-time .jy-icon svg {
+  width: 11px;
+  height: 11px;
+}
+.jy-block-tags {
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jy-block-menu {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 2px !important;
+  opacity: 0.45;
+}
+.jy-block:hover .jy-block-menu,
+.jy-block-menu:focus-visible {
+  opacity: 1;
+}
+.jy-block-resize {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+.jy-block-resize::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 24px;
+  height: 3px;
+  margin-left: -12px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--jy-lane-color) 70%, transparent);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.jy-block:hover .jy-block-resize::after {
+  opacity: 1;
+}
+
+.jy-now {
+  position: absolute;
+  left: -6px;
+  right: 0;
+  height: 2px;
+  background: var(--color-red, #e5484d);
+  z-index: 4;
+  pointer-events: none;
+}
+.jy-now::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.jy-drop-line {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--jy-accent);
+  z-index: 6;
+  pointer-events: none;
+}
+.jy-drop-line span {
+  position: absolute;
+  right: calc(100% + var(--size-4-2));
+  top: -0.75em;
+  padding: 0 var(--size-4-1);
+  border-radius: var(--radius-s);
+  background: var(--jy-accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+}
+
+.jy-unscheduled {
+  margin: var(--size-4-3) var(--size-4-4) 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--color-orange, #e0912f) 10%, var(--jy-surface));
+  border: 1px solid color-mix(in srgb, var(--color-orange, #e0912f) 35%, var(--jy-border));
+  font-size: var(--font-ui-small);
+}
+.jy-unscheduled header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.jy-unscheduled header .jy-icon {
+  color: var(--color-orange, #e0912f);
+}
+.jy-unscheduled ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  margin: var(--size-4-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jy-chip {
+  display: inline-flex;
+  gap: var(--size-4-2);
+  padding: 2px var(--size-4-2);
+  border-radius: var(--radius-s);
+  background: var(--jy-surface);
+  border: 1px solid var(--jy-border);
+  cursor: grab;
+}
+
+/* ---------- Modals & forms ---------- */
+
+.jy-modal {
+  width: min(560px, 92vw);
+}
+.jy-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+}
+.jy-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  flex: 1;
+}
+.jy-field > span {
+  font-weight: var(--font-medium);
+}
+.jy-field input,
+.jy-field textarea {
+  width: 100%;
+  color: var(--text-normal);
+}
+.jy-field textarea {
+  resize: vertical;
+  min-height: 88px;
+  font-family: var(--font-text);
+}
+.jy-field-row {
+  display: flex;
+  gap: var(--size-4-4);
+}
+.jy-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  padding-top: var(--size-4-2);
+}
+.jy-error {
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+.jy-priority-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--jy-priority-color);
+}
+
+.jy-pull-preview {
+  margin: 0;
+  padding: var(--size-4-3);
+  list-style: none;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  display: grid;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
+}
+.jy-pull-preview .jy-warn strong {
+  color: var(--text-warning, #e0912f);
+}
+.jy-pull-list {
+  margin: 0;
+  padding-left: var(--size-4-6);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.jy-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.jy-swatch {
+  width: 32px;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12) !important;
+  cursor: pointer;
+}
+.jy-swatch.is-active {
+  border-color: var(--text-normal);
+}
+.jy-swatch.is-custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+}
+.jy-swatch.is-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- Settings ---------- */
+
+.jy-settings .jy-settings-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--size-4-2);
+}
+.jy-settings-weekdays {
+  display: grid;
+  gap: var(--size-4-1);
+}
+.jy-settings-weekday {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.jy-settings-weekday > span {
+  width: 3em;
+  color: var(--text-muted);
+}
+.jy-settings-weekday input[type="number"] {
+  width: 5em;
+}
+.jy-settings-block .setting-item-control {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.jy-settings-block .setting-item-info {
+  display: none;
+}
+.jy-settings-days {
+  display: inline-flex;
+  gap: 2px;
+}
+.jy-settings-days button {
+  padding: 0 var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.jy-settings-days button.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.jy-settings-empty {
+  padding: 0 0 var(--size-4-3);
+}
+
+/* ---------- Mobile ---------- */
+
+.is-mobile .jy-drawer {
+  display: none;
+}
+.is-mobile .jy-view {
+  --jy-lane-width: 84vw;
+}
+.is-mobile .jy-lane-row {
+  scroll-snap-type: x mandatory;
+}
+.is-mobile .jy-lane {
+  scroll-snap-align: start;
+}
+.is-mobile .jy-card-menu {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jy-view *,
+  .jy-modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Additions from the design review ---------- */
+
+/* Visually hidden but available to screen readers (the graph's tag list). */
+.jy-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.jy-field small {
+  font-size: var(--font-ui-smaller);
+}
+.jy-align-end {
+  align-self: flex-end;
+}
+
+.jy-move-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--size-4-2);
+}
+.jy-move-day {
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--size-4-2) var(--size-4-3) !important;
+  font-size: var(--font-ui-small);
+}
+.jy-move-day:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jy-notice-undo {
+  margin-left: var(--size-4-3);
+  height: auto;
+  padding: 2px var(--size-4-2);
+  font-size: var(--font-ui-small);
+}
+
+/* ---------- Lane title as a "show on Timeline" link ---------- */
+
+.jy-lane-title-btn {
+  all: unset;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.jy-lane-title-btn:hover {
+  color: var(--text-accent);
+}
+.jy-lane-title-btn:focus-visible {
+  box-shadow: var(--jy-focus);
+}
+
+/* ---------- Reports ---------- */
+
+.jy-reports {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.jy-reports-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+}
+.jy-query {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+  padding: var(--size-4-4);
+  overflow-y: auto;
+  border-right: 1px solid var(--jy-border);
+  background: var(--jy-surface-2);
+}
+.jy-query select {
+  width: 100%;
+}
+.jy-columns {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.jy-columns legend {
+  padding: 0;
+  margin-bottom: var(--size-4-1);
+  font-weight: var(--font-medium);
+}
+.jy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+.jy-chip-toggle {
+  height: auto;
+  padding: 2px var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.jy-chip-toggle.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.jy-reports-results {
+  overflow-y: auto;
+  padding: var(--size-4-4) var(--size-4-6);
+}
+.jy-results-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-4-3);
+  margin-bottom: var(--size-4-4);
+  font-size: var(--font-ui-medium);
+}
+
+.jy-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-6);
+}
+.jy-results-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-4-2);
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+.jy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+}
+.jy-table th {
+  text-align: left;
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--jy-border);
+  padding: var(--size-4-1) var(--size-4-2);
+  white-space: nowrap;
+}
+.jy-table td {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+  vertical-align: top;
+}
+.jy-table tbody tr:hover {
+  background: var(--background-modifier-hover);
+}
+.jy-table .is-title {
+  width: 40%;
+}
+.jy-table :is(.is-completed, .is-created, .is-deadline, .is-lane, .is-scheduled, .is-duration, .is-priority) {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.jy-table .is-tags {
+  color: var(--text-accent);
+}
+.jy-cell-link {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+.jy-cell-link:hover {
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jy-cell-link:focus-visible {
+  box-shadow: var(--jy-focus);
+  border-radius: 2px;
+}
+
+/* Live block inside a note */
+.jy-query-block {
+  --jy-border: var(--background-modifier-border);
+  --jy-focus: 0 0 0 2px var(--background-modifier-border-focus);
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.jy-query-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--size-4-3);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.jy-query-block .jy-error {
+  margin-bottom: var(--size-4-2);
+}
+
+@container (max-width: 640px) {
+  .jy-reports-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Text-style buttons: Obsidian styles every <button> (button:not(.clickable-icon)), so reset firmly. */
+:is(.jy-view, .jy-modal, .jy-query-block) :is(.jy-cell-link, .jy-lane-title-btn, .jy-card-more, .jy-link) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  font: inherit;
+  color: inherit;
+}
+:is(.jy-view, .jy-modal, .jy-query-block) :is(.jy-card-more, .jy-link) {
+  color: var(--text-accent);
+}
+
+.jy-query .jy-field {
+  flex: 0 0 auto;
+}
+/* Same columns in every group's table, so they line up down the page. */
+.jy-table {
+  table-layout: fixed;
+}
+.jy-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jy-query .jy-field-row > .jy-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
