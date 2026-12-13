@@ -27,7 +27,15 @@ export class JunkyardSettingTab extends PluginSettingTab {
   }
 
   private save(patch: Partial<JunkyardSettings>, redraw = false) {
-    void this.plugin.updateSettings(patch).then(() => redraw && this.display());
+    void this.plugin.updateSettings(patch).then(() => redraw && this.redraw());
+  }
+
+  /** Rebuilds the tab without losing the reader's place: `display()` empties the container, which resets its scroll. */
+  private redraw() {
+    const scroller = this.containerEl;
+    const top = scroller.scrollTop;
+    this.display();
+    scroller.scrollTop = top;
   }
 
   display(): void {
