@@ -1,7 +1,7 @@
 {
   "id": "junkyard",
   "name": "Junkyard",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
   "description": "Keep every task in the Junkyard, pull them into daily Lanes by tag, and lay them out on a Timeline around your Locks and Routines.",
   "author": "Weslley Morellato Bueno",
