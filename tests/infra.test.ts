@@ -17,6 +17,8 @@ describe("task frontmatter", () => {
       pinned: true,
       scheduled: { start: 540, end: 585, fixed: true },
       description: "Body",
+      issue: "https://github.com/o/r/issues/7",
+      agentic: true,
       path: "Junkyard/Tasks/Ship it.md",
     });
     const fm: Record<string, unknown> = { aliases: ["keep me"] };

@@ -1,6 +1,6 @@
 # Junkyard view
 
-A graph of every open task in the Junkyard. **Tags are solid hub nodes** sized by how many tasks carry them, and each **task is a ring** linked to its tags, so tasks that share tags cluster together. Colours follow your theme, like Obsidian's graph view; your accent colour marks what's selected. Task labels appear once you zoom in, or when the task is selected.
+A graph of every open task in the Junkyard. **Tags are solid hub nodes** sized by how many tasks carry them, and each **task is a ring** linked to its tags, so tasks that share tags cluster together. Each task ring takes its **Priority colour**, so urgent work stands out. Other colours follow your theme, like Obsidian's graph view, and your accent colour marks what's selected. Task labels appear once you zoom in, or when the task is selected.
 
 ![Junkyard graph: tags as solid hubs, tasks as rings linked to their tags](../assets/screenshots/junkyard.png)
 
@@ -32,7 +32,8 @@ The tabs at the top switch to plain lists of completed and scrapped tasks. **Reo
 | Setting | Effect |
 |---|---|
 | Junkyard graph → Tag colour | Fill of tag nodes. Empty (default) follows the theme. |
-| Junkyard graph → Task colour | Ring colour of task nodes. Empty (default) follows the theme. |
+| Junkyard graph → Colour tasks by Priority | On (default): task rings use the Priority colours. Off: they use the task colour below. |
+| Junkyard graph → Task colour | Ring colour of task nodes when not coloured by Priority. Empty (default) follows the theme. |
 | Junkyard graph → Link visibility | Opacity of the lines between tasks and tags. |
 
 The selection colour follows your theme's accent colour.

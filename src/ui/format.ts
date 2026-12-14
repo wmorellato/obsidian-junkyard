@@ -1,5 +1,6 @@
 import { moment as obsidianMoment } from "obsidian";
 import { fromIsoDate } from "../domain/dates";
+import type { LaneBudget, LaneLoad } from "../domain/capacity";
 import type { IsoDate, Task } from "../domain/task";
 
 // Obsidian re-exports moment with namespace typings; it is callable at runtime.
@@ -32,6 +33,26 @@ export function sentMessage(placed: number, unscheduled: number): string {
   return unscheduled
     ? `Placed ${placed} on the Timeline; ${unscheduled} didn't fit and stay Unscheduled.`
     : `Placed ${placed} on the Timeline.`;
+}
+
+/** Compact duration: `45m`, `2h`, `4h20`. */
+export function formatMinutes(m: number): string {
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (!h) return `${rest}m`;
+  return rest ? `${h}h${String(rest).padStart(2, "0")}` : `${h}h`;
+}
+
+/** A Lane's use of its budget: `4h20 / 7h`, or `3/5` on days counted in Tasks. */
+export function usageLabel(load: LaneLoad, budget: LaneBudget): string {
+  return budget.kind === "minutes" ? `${formatMinutes(load.minutes)} / ${formatMinutes(budget.capacity)}` : `${load.count}/${budget.max}`;
+}
+
+/** Longer wording of the same, for tooltips and screen readers. */
+export function usageDescription(load: LaneLoad, budget: LaneBudget): string {
+  return budget.kind === "minutes"
+    ? `${formatMinutes(load.minutes)} planned of ${formatMinutes(budget.capacity)} available, Breaks included`
+    : `${load.count} of ${budget.max} tasks`;
 }
 
 /** Readable names for the default palette, so screen readers don't read hex codes. */

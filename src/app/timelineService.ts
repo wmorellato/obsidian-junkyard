@@ -1,6 +1,6 @@
-import { parseHm, weekdayOf } from "../domain/dates";
+import { ceilTo, parseHm, weekdayOf } from "../domain/dates";
 import { planTimeline, type FixedBlock, type TimelineInput } from "../domain/schedule";
-import { byLaneOrder, type Interval, type IsoDate, type Task, type TaskId } from "../domain/task";
+import { byLaneOrder, type Interval, type IsoDate, type Minutes, type Task, type TaskId } from "../domain/task";
 import type { JunkyardSettings } from "../settings/settings";
 import type { HistoryRecorder } from "./history";
 import type { TaskRepository } from "./ports";
@@ -9,6 +9,18 @@ export interface DayFrame {
   working: Interval | null;
   locks: (Interval & { name: string })[];
   routines: (Interval & { name: string; tag: string })[];
+}
+
+/** Working Hours, Locks and Routines that apply to `date`. */
+export function dayFrame(s: JunkyardSettings, date: IsoDate): DayFrame {
+  const wd = weekdayOf(date);
+  const hours = s.workingHours[wd];
+  const span = (b: { start: string; end: string }) => ({ start: parseHm(b.start), end: parseHm(b.end) });
+  return {
+    working: hours ? span(hours) : null,
+    locks: s.locks.filter((l) => l.weekdays.includes(wd)).map((l) => ({ ...span(l), name: l.name })),
+    routines: s.routines.filter((r) => r.weekdays.includes(wd)).map((r) => ({ ...span(r), name: r.name, tag: r.tag })),
+  };
 }
 
 /** Places a Lane's Tasks on its date's Timeline. */
@@ -21,15 +33,7 @@ export class TimelineService {
 
   /** Working Hours, Locks and Routines that apply to `date`. */
   frame(date: IsoDate): DayFrame {
-    const s = this.settings();
-    const wd = weekdayOf(date);
-    const hours = s.workingHours[wd];
-    const span = (b: { start: string; end: string }) => ({ start: parseHm(b.start), end: parseHm(b.end) });
-    return {
-      working: hours ? span(hours) : null,
-      locks: s.locks.filter((l) => l.weekdays.includes(wd)).map((l) => ({ ...span(l), name: l.name })),
-      routines: s.routines.filter((r) => r.weekdays.includes(wd)).map((r) => ({ ...span(r), name: r.name, tag: r.tag })),
-    };
+    return dayFrame(this.settings(), date);
   }
 
   /** Every Task that belongs to the date's Lane, completed ones included. */
@@ -40,27 +44,40 @@ export class TimelineService {
       .sort(byLaneOrder);
   }
 
-  async send(date: IsoDate): Promise<{ placed: number; unscheduled: TaskId[] }> {
+  /**
+   * Places the Lane's open Tasks on the Timeline.
+   * With `from`, nothing new is placed before that minute: open blocks placed earlier move after it.
+   */
+  async send(date: IsoDate, opts: { from?: Minutes } = {}): Promise<{ placed: number; unscheduled: TaskId[] }> {
     const s = this.settings();
     const frame = this.frame(date);
     const all = this.dayTasks(date);
-    const fixed: FixedBlock[] = all
-      .filter((t) => t.scheduled && (t.scheduled.fixed || t.status === "warehouse"))
+    const staying = all.filter((t) => t.scheduled && (t.scheduled.fixed || t.status === "warehouse"));
+    const fixedIds = new Set(staying.map((t) => t.id));
+    // Agentic blocks stay put too, but they overlap other work instead of blocking it.
+    const fixed: FixedBlock[] = staying
+      .filter((t) => !t.agentic)
       .map((t) => ({ taskId: t.id, interval: { start: t.scheduled!.start, end: t.scheduled!.end } }));
-    const fixedIds = new Set(fixed.map((f) => f.taskId));
-    const open = all.filter((t) => t.status === "lane" && !fixedIds.has(t.id));
+    const unplaced = all.filter((t) => t.status === "lane" && !fixedIds.has(t.id));
+    const open = unplaced.filter((t) => !t.agentic);
+    const agentic = unplaced.filter((t) => t.agentic);
 
     if (!frame.working) {
-      for (const t of open) await this.clear(t);
-      return { placed: 0, unscheduled: open.map((t) => t.id) };
+      for (const t of unplaced) await this.clear(t);
+      return { placed: 0, unscheduled: unplaced.map((t) => t.id) };
     }
 
+    const working =
+      opts.from === undefined
+        ? frame.working
+        : { start: Math.min(Math.max(frame.working.start, opts.from), frame.working.end), end: frame.working.end };
     const input: TimelineInput = {
-      working: frame.working,
+      working,
       locks: frame.locks,
       routines: frame.routines.map((r) => ({ interval: r, tag: r.tag })),
       fixed,
       tasks: open,
+      agentic,
       defaultDuration: s.defaultDuration,
       breakMinutes: s.breakMinutes,
     };
@@ -70,10 +87,15 @@ export class TimelineService {
       const t = this.repo.get(p.taskId)!;
       if (t.scheduled?.start === p.start && t.scheduled.end === p.end && !t.scheduled.fixed) continue;
       await this.repo.update(p.taskId, { scheduled: { start: p.start, end: p.end, fixed: false } });
-      this.history.record(p.taskId, "scheduled", { date, start: p.start, end: p.end });
+      this.history.record(p.taskId, "scheduled", { date, start: p.start, end: p.end, ...(opts.from !== undefined && { refresh: true }) });
     }
     for (const id of plan.unscheduled) await this.clear(this.repo.get(id)!);
     return { placed: plan.placements.length, unscheduled: plan.unscheduled };
+  }
+
+  /** Re-plans today from `now` (rounded up to 5 minutes), keeping hand-placed and done blocks. */
+  refresh(date: IsoDate, now: Minutes): Promise<{ placed: number; unscheduled: TaskId[] }> {
+    return this.send(date, { from: ceilTo(now, 5) });
   }
 
   /** Places a block by hand; it stays put when the Lane is sent again. */

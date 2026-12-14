@@ -54,6 +54,9 @@ export function taskFromNote(fm: Frontmatter | undefined, title: string, body: s
   if (range) task.scheduled = { ...range, fixed: fm["scheduled-fixed"] === true };
   const completed = str(fm.completed);
   if (completed) task.completed = completed;
+  const issue = str(fm.issue);
+  if (issue) task.issue = issue;
+  if (fm.agentic === true) task.agentic = true;
   return task;
 }
 
@@ -76,6 +79,8 @@ export function writeTaskFrontmatter(fm: Frontmatter, task: Task): void {
   set("scheduled", task.scheduled ? formatRange(task.scheduled) : undefined);
   set("scheduled-fixed", task.scheduled?.fixed || undefined);
   set("completed", task.completed);
+  set("issue", task.issue);
+  set("agentic", task.agentic || undefined);
 }
 
 /** Characters Obsidian does not allow in file names, plus link syntax. */

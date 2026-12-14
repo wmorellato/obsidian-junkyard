@@ -16,6 +16,14 @@ One day, hour by hour. The shaded area shows your **Working Hours**. **Locks** a
 
 Sending again re-plans everything except blocks you placed by hand.
 
+### Refreshing today
+
+When the morning didn't go to plan, **Refresh from now** (on today's Timeline only) re-plans the rest of the day. Open blocks you didn't place by hand move to after the current time, rounded up to the next 5 minutes. Blocks you placed by hand and completed ones stay where they are. Whatever no longer fits becomes Unscheduled.
+
+### Agentic tasks
+
+Agentic tasks run on their own while you supervise, so they don't compete with your other work for time. Each one is placed at the first minute of the day not covered by a Lock, and runs for its Duration. They sit in a narrow golden, hatched column on the right. When several overlap, they share it side by side. They're slightly faded until you hover over or focus one. You can drag, resize and complete them like any other block, and a hand-placed agentic block never pushes other tasks away.
+
 ## Adjusting by hand
 
 - **Drag a block** to move it, in 5-minute steps.

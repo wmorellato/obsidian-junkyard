@@ -1,4 +1,7 @@
+import { fillLane, fits as fitsBudget, usesBudget, type LaneBudget, type Timing } from "./capacity";
 import { byPullOrder, durationOf, hasAllTags, hasTag, type IsoDate, type Task } from "./task";
+
+export type { Timing } from "./capacity";
 
 export interface PullPlan {
   /** Lane Tasks that stay: Pinned ones and those matching every Tag. */
@@ -9,29 +12,26 @@ export interface PullPlan {
   added: Task[];
 }
 
-export function planPull(lane: readonly Task[], junkyard: readonly Task[], tags: readonly string[], max: number): PullPlan {
+/** Junkyard Tasks join in pull order while they fit the Lane's budget; one that doesn't fit is skipped. */
+export function planPull(
+  lane: readonly Task[],
+  junkyard: readonly Task[],
+  tags: readonly string[],
+  budget: LaneBudget,
+  timing: Timing,
+): PullPlan {
   const kept: Task[] = [];
   const returned: Task[] = [];
   for (const t of lane) (t.pinned || hasAllTags(t, tags) ? kept : returned).push(t);
 
-  const room = Math.max(0, max - kept.length);
-  const added = junkyard
-    .filter((t) => t.status === "junkyard" && hasAllTags(t, tags))
-    .sort(byPullOrder)
-    .slice(0, room);
-
-  return { kept, returned, added };
+  const candidates = junkyard.filter((t) => t.status === "junkyard" && hasAllTags(t, tags)).sort(byPullOrder);
+  return { kept, returned, added: fillLane(kept, candidates, budget, timing) };
 }
 
 export interface RoutineSpan {
   tag: string;
   /** Length of the Routine block in minutes. */
   minutes: number;
-}
-
-export interface Timing {
-  defaultDuration: number;
-  breakMinutes: number;
 }
 
 /**
@@ -43,11 +43,13 @@ export function planRoutineFill(
   junkyard: readonly Task[],
   routine: RoutineSpan,
   timing: Timing,
-  laneMax: number,
+  budget: LaneBudget,
 ): Task[] {
   let used = 0;
   let count = 0;
+  // Agentic Tasks overlap other work, so they take no share of the block.
   const fits = (t: Task) => {
+    if (!usesBudget(t)) return true;
     const need = durationOf(t, timing.defaultDuration) + (count > 0 ? timing.breakMinutes : 0);
     if (used + need > routine.minutes) return false;
     used += need;
@@ -57,13 +59,12 @@ export function planRoutineFill(
 
   for (const t of lane) if (hasTag(t, routine.tag)) fits(t);
 
-  let room = laneMax - lane.length;
+  // A candidate must fit both the Routine block and the Lane's budget.
   const added: Task[] = [];
   for (const t of junkyard.filter((c) => c.status === "junkyard" && hasTag(c, routine.tag)).sort(byPullOrder)) {
-    if (room <= 0) break;
+    if (!fitsBudget([...lane, ...added], t, budget, timing)) continue;
     if (!fits(t)) continue;
     added.push(t);
-    room -= 1;
   }
   return added;
 }

@@ -23,6 +23,21 @@
     return ctx.timeline.dayTasks($date);
   });
   const scheduled = $derived(dayTasks.filter((t) => t.scheduled));
+  const hasAgentic = $derived(scheduled.some((t) => t.agentic));
+
+  /** Agentic blocks overlap each other freely, so each takes a sub-column of the gutter: the first one free at its start. */
+  const agenticColumns = $derived.by(() => {
+    const blocks = scheduled.filter((t) => t.agentic).sort((a, b) => a.scheduled!.start - b.scheduled!.start);
+    const ends: number[] = [];
+    const column = new Map<string, number>();
+    for (const t of blocks) {
+      let c = ends.findIndex((end) => end <= t.scheduled!.start);
+      if (c === -1) c = ends.length;
+      ends[c] = t.scheduled!.end;
+      column.set(t.id, c);
+    }
+    return { column, count: Math.max(1, ends.length) };
+  });
   const unscheduled = $derived(dayTasks.filter((t) => !t.scheduled && t.status === "lane"));
   const past = $derived($date < today);
   const color = $derived($settings.laneColorOverrides[$date] ?? $settings.laneColors[weekdayOf($date)]);
@@ -109,6 +124,12 @@
     ctx.notify(sentMessage(r.placed, r.unscheduled.length));
   }
 
+  /** Re-plans the rest of today: open blocks that aren't hand-placed move after the current time. */
+  async function refresh() {
+    const r = await ctx.timeline.refresh($date, minutesNow());
+    ctx.notify(sentMessage(r.placed, r.unscheduled.length));
+  }
+
   /** Arrow keys move a block by 5 minutes; with Shift they change its length. */
   async function blockKey(e: KeyboardEvent, task: Task) {
     if (e.key === "Enter") return ctx.openNote(task);
@@ -134,6 +155,17 @@
     </div>
     <div class="jy-toolbar-group">
       <button type="button" class="jy-btn" onclick={() => ctx.openLanes($date)}><Icon name="columns-3" /> Lanes</button>
+      {#if $date === today}
+        <button
+          type="button"
+          class="jy-btn"
+          title="Move open blocks that aren't hand-placed to after the current time"
+          onclick={refresh}
+          disabled={!dayTasks.some((t) => t.status === "lane")}
+        >
+          <Icon name="refresh-cw" /> Refresh from now
+        </button>
+      {/if}
       {#if !past}
         <button type="button" class="jy-btn mod-cta" onclick={send} disabled={!dayTasks.some((t) => t.status === "lane")}>
           <Icon name="calendar-clock" /> Send to Timeline
@@ -172,6 +204,9 @@
   <div class="jy-timeline-scroll">
     <div
       class="jy-grid"
+      class:has-agentic={hasAgentic}
+      style:--jy-agentic-color={$settings.agenticColor}
+      style:--jy-agentic-cols={agenticColumns.count}
       bind:this={grid}
       style:height="{y(range.end)}px"
       role="region"
@@ -207,6 +242,9 @@
         {@const slot = slotOf(task)}
         <div
           class="jy-block"
+          class:is-agentic={task.agentic}
+          style:--jy-agentic-col={agenticColumns.column.get(task.id) ?? 0}
+          title={task.agentic ? `Agentic: ${task.title}` : undefined}
           class:is-done={task.status === "warehouse"}
           class:is-fixed={task.scheduled?.fixed}
           class:is-dragging={drag?.id === task.id}
@@ -215,7 +253,7 @@
           style:height="{(slot.end - slot.start) * pxPerMin}px"
           role="button"
           tabindex="0"
-          aria-label={`${task.title}, ${formatHm(slot.start)} to ${formatHm(slot.end)}. Arrow keys move it, Shift with arrows resizes.`}
+          aria-label={`${task.agentic ? "Agentic: " : ""}${task.title}, ${formatHm(slot.start)} to ${formatHm(slot.end)}. Arrow keys move it, Shift with arrows resizes.`}
           onpointerdown={(e) => beginBlockDrag(e, task, "move")}
           oncontextmenu={(e) => (e.preventDefault(), blockMenu(e, task))}
           ondblclick={() => ctx.openNote(task)}
@@ -233,12 +271,15 @@
             {#if task.status === "warehouse"}<Icon name="check" />{/if}
           </button>
           <div class="jy-block-body">
-            <span class="jy-block-title">{task.title}</span>
+            <span class="jy-block-title">
+              {#if task.agentic}<Icon name="bot" />{/if}
+              {task.title}
+            </span>
             <span class="jy-block-time">
               {formatHm(slot.start)}–{formatHm(slot.end)}
               {#if task.scheduled?.fixed}<Icon name="pin" />{/if}
             </span>
-            {#if task.tags.length}<span class="jy-block-tags">{task.tags.map((t) => `#${t}`).join(" ")}</span>{/if}
+            {#if task.tags.length && !task.agentic}<span class="jy-block-tags">{task.tags.map((t) => `#${t}`).join(" ")}</span>{/if}
           </div>
           <button
             type="button"

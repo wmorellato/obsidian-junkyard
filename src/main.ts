@@ -1,4 +1,4 @@
-import { type Editor, MarkdownRenderChild, Notice, normalizePath, Plugin, TFile, type WorkspaceLeaf } from "obsidian";
+import { type Editor, MarkdownRenderChild, Notice, normalizePath, Plugin, requestUrl, TFile, type WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import { get, writable, type Writable } from "svelte/store";
 import { HistoryRecorder } from "./app/history";
@@ -11,6 +11,7 @@ import { formatQuery, presetQuery } from "./domain/query";
 import QueryBlock from "./ui/components/QueryBlock.svelte";
 import { ReportsView, VIEW_REPORTS } from "./ui/views/reportsView";
 import { runDailyBackup } from "./infra/backups";
+import { GitHubIssues } from "./infra/github";
 import { SqliteStore } from "./infra/sqliteStore";
 import { VaultTaskRepository } from "./infra/vaultRepository";
 import { JunkyardSettingTab } from "./settings/settingTab";
@@ -65,6 +66,7 @@ export default class JunkyardPlugin extends Plugin {
       taskService,
       planning,
       timeline,
+      issues: new GitHubIssues(requestUrl, () => settings().githubToken),
       today: () => toIsoDate(new Date()),
       updateSettings: (patch) => this.updateSettings(patch),
       openNote: (t) => void this.repo.open(t.id),

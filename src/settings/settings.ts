@@ -29,6 +29,10 @@ export interface JunkyardSettings {
   backupRetention: number;
   reportsFolder: string;
 
+  // GitHub
+  /** Personal access token for private repositories and a higher rate limit. Stored in plain text in data.json. */
+  githubToken: string;
+
   // Tasks
   defaultPriority: Priority;
   defaultDuration: number;
@@ -50,6 +54,8 @@ export interface JunkyardSettings {
   /** Moment.js format for dates in Reports and query blocks. */
   reportDateFormat: string;
   priorityColors: Record<Priority, string>;
+  /** Colour of agentic Tasks on cards and the Timeline. */
+  agenticColor: string;
   /** Priority badges show only for priorities at or above this one (1 = only P1). 4 shows all. */
   showPriorityUpTo: Priority;
   showCreatedDate: boolean;
@@ -65,6 +71,8 @@ export interface JunkyardSettings {
   graphTagColor: string;
   graphTaskColor: string;
   graphLinkOpacity: number;
+  /** Task rings take their Priority colour instead of the single task colour. */
+  graphColorByPriority: boolean;
 }
 
 const weekday: DayHours = { start: "09:00", end: "17:00" };
@@ -78,6 +86,8 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   backupFolder: "Junkyard/Backups",
   backupRetention: 7,
   reportsFolder: "Junkyard/Reports",
+
+  githubToken: "",
 
   defaultPriority: 3,
   defaultDuration: 60,
@@ -97,6 +107,7 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   createdDateFormat: "D MMM YYYY",
   reportDateFormat: "ddd D MMM YYYY",
   priorityColors: { 1: "#d9534f", 2: "#f0ad4e", 3: "#5bc0de", 4: "#9e9e9e" },
+  agenticColor: "#c9b458",
   showPriorityUpTo: 2,
   showCreatedDate: false,
 
@@ -108,6 +119,7 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   graphTagColor: "",
   graphTaskColor: "",
   graphLinkOpacity: 0.35,
+  graphColorByPriority: true,
 };
 
 export function mergeSettings(saved: Partial<JunkyardSettings> | null | undefined): JunkyardSettings {

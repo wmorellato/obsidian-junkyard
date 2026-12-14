@@ -7,6 +7,8 @@ export interface NewTask {
   priority: Priority;
   duration?: number;
   description: string;
+  issue?: string;
+  agentic?: boolean;
 }
 
 export type TaskPatch = Partial<Omit<Task, "id" | "created" | "path">>;
@@ -56,6 +58,19 @@ export interface HistoryEvent {
 export interface HistoryLog {
   record(event: HistoryEvent): void;
   list(filter?: { taskId?: TaskId; since?: string; until?: string }): HistoryEvent[];
+}
+
+/** Fields read from an issue tracker to start a Task from. */
+export interface IssueFields {
+  title: string;
+  description: string;
+  tags: string[];
+  url: string;
+}
+
+export interface IssueSource {
+  /** Throws an Error with a message fit to show the user. */
+  fetch(link: string): Promise<IssueFields>;
 }
 
 export interface Clock {

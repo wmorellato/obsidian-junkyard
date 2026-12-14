@@ -87,6 +87,8 @@
 
 <article
   class="jy-card"
+  class:is-agentic={task.agentic}
+  style:--jy-agentic-color={$settings.agenticColor}
   class:is-done={done}
   class:is-expanded={expanded}
   draggable={!readonly && !done}
@@ -107,7 +109,10 @@
     >
       {#if done}<Icon name="check" />{/if}
     </button>
-    <h4 class="jy-card-title" title={task.title}>{task.title}</h4>
+    <h4 class="jy-card-title" title={task.agentic ? `Agentic: ${task.title}` : task.title}>
+      {#if task.agentic}<span class="jy-agentic-mark"><Icon name="bot" label="Agentic" /></span>{/if}
+      {task.title}
+    </h4>
     <button type="button" class="jy-card-menu clickable-icon" aria-label="Task actions" onclick={menu}>
       <Icon name="more-horizontal" />
     </button>
@@ -122,6 +127,9 @@
       <span class="jy-deadline" data-state={deadline.state}><Icon name="flag" />{deadline.label}</span>
     {/if}
     {#if task.pinned}<span class="jy-pinned" title="Pinned: a Pull never removes it"><Icon name="pin" /></span>{/if}
+    {#if task.issue}
+      <a class="jy-issue-link" href={task.issue} target="_blank" rel="noopener" title={`Open issue: ${task.issue}`} aria-label="Open GitHub issue" draggable="false"><Icon name="circle-dot" /></a>
+    {/if}
     {#if task.tags.length}
       <ul class="jy-card-tags" aria-label="Tags">
         {#each task.tags as tag (tag)}<li class="jy-tag">#{tag}</li>{/each}

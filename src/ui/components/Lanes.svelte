@@ -45,6 +45,10 @@
   });
 
   const laneTasks = (d: string) => $tasks.filter((t) => t.lane === d && (t.status === "lane" || t.status === "warehouse"));
+  const budgetOf = (d: string) => {
+    void $settings; // the service reads settings directly; touching the store keeps this reactive
+    return ctx.planning.laneBudget(d);
+  };
   const laneColor = (d: string) => $settings.laneColorOverrides[d] ?? $settings.laneColors[weekdayOf(d)];
 
 
@@ -114,7 +118,8 @@
           tasks={laneTasks(d)}
           {today}
           color={laneColor(d)}
-          max={ctx.planning.laneMax(d)}
+          budget={budgetOf(d)}
+          timing={{ defaultDuration: $settings.defaultDuration, breakMinutes: $settings.breakMinutes }}
           dateFormat={$settings.laneDateFormat}
           createdFormat={$settings.createdDateFormat}
           descriptionLines={$settings.cardDescriptionLines}

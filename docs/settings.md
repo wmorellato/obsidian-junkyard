@@ -15,9 +15,11 @@ All settings are in *Settings → Junkyard*. **Reset all settings**, at the bott
 | Tasks | Show priority on cards | P1 and P2 | [Cards](features/cards.md) |
 | Tasks | Show creation date on cards | off | [Cards](features/cards.md) |
 | Tasks | Priority colours | red, amber, blue, grey | [Cards](features/cards.md) |
+| Tasks | Agentic colour | olive gold | [Tasks](features/tasks.md) |
+| Tasks | GitHub token | empty | [Tasks](features/tasks.md#creating-and-editing) |
 | Lanes | Week starts on | Monday | [Lanes](features/lanes.md) |
 | Lanes | Show weekends | on | [Lanes](features/lanes.md) |
-| Lanes | Tasks per Lane | 5 | [Pull](features/pull.md) |
+| Lanes | Tasks per Lane on days without Working Hours | 5 | [Lanes](features/lanes.md) |
 | Lanes | Per-weekday limit and colour | none, palette colours | [Lanes](features/lanes.md) |
 | Lanes | Palette | 8 colours | [Lanes](features/lanes.md) |
 | Lanes | Description lines on cards | 2 | [Cards](features/cards.md) |
@@ -28,8 +30,9 @@ All settings are in *Settings → Junkyard*. **Reset all settings**, at the bott
 | Timeline | Locks | none | [Locks, Routines and Breaks](features/locks-routines-breaks.md) |
 | Timeline | Routines | none | [Locks, Routines and Breaks](features/locks-routines-breaks.md) |
 | Junkyard graph | Tag colour, Task colour | follow theme | [Junkyard view](features/junkyard.md) |
+| Junkyard graph | Colour tasks by Priority | on | [Junkyard view](features/junkyard.md) |
 | Junkyard graph | Link visibility | 35% | [Junkyard view](features/junkyard.md) |
 
 Per-day Lane colours chosen from a Lane's menu are stored alongside these settings and don't appear in the settings tab.
 
-Settings are saved in `<vault>/.obsidian/plugins/junkyard/data.json`.
+Settings are saved in `<vault>/.obsidian/plugins/junkyard/data.json`. That includes the GitHub token, in plain text, so leave it empty if that file syncs somewhere you don't trust.

@@ -3,7 +3,7 @@
   import { addDays, weekDates } from "../../domain/dates";
   import type { Task } from "../../domain/task";
   import type { JunkyardContext } from "../context";
-  import { formatDate } from "../format";
+  import { formatDate, usageLabel } from "../format";
 
   let { ctx, task, close }: { ctx: JunkyardContext; task: Task; close: () => void } = $props();
   const s = get(ctx.settings);
@@ -12,8 +12,11 @@
   let other = $state("");
   let error = $state("");
 
-  const count = (d: string) => ctx.taskService.laneTasks(d).filter((t) => t.id !== task.id).length;
-  const full = (d: string) => count(d) >= ctx.planning.laneMax(d);
+  const usage = (d: string) => {
+    const u = ctx.planning.laneUsage(d);
+    return usageLabel(u.load, u.budget);
+  };
+  const full = (d: string) => !ctx.planning.canAccept(d, task.id);
 
   async function move(date: string) {
     if (date < today) {
@@ -21,7 +24,7 @@
       return;
     }
     if (full(date)) {
-      error = `${formatDate(date, "dddd D MMM")} is full (${count(date)}/${ctx.planning.laneMax(date)}). Pick another day.`;
+      error = `“${task.title}” doesn't fit on ${formatDate(date, "dddd D MMM")} (${usage(date)} planned). Pick another day.`;
       return;
     }
     await ctx.taskService.moveToLane(task.id, date);
@@ -36,7 +39,7 @@
       <button type="button" class="jy-move-day" disabled={full(d)} onclick={() => move(d)}>
         <strong>{d === today ? "Today" : formatDate(d, "ddd")}</strong>
         <span>{formatDate(d, "D MMM")}</span>
-        <span class="jy-muted">{count(d)}/{ctx.planning.laneMax(d)}</span>
+        <span class="jy-muted">{usage(d)}</span>
       </button>
     {/each}
   </div>

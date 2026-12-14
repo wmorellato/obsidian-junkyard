@@ -41,16 +41,24 @@ _Avoid_: Trash, bin, deleted section
 ### Planning
 
 **Lane**:
-The set of Tasks planned for one specific calendar date, with a colour and a maximum size.
+The set of Tasks planned for one specific calendar date, with a colour and a Capacity.
 _Avoid_: Column, list, day column
 
 **Pinned**:
-A Task placed into a Lane by hand; a Pull never removes it, though it still counts toward the Lane's maximum.
+A Task placed into a Lane by hand; a Pull never removes it, though it still uses the Lane's Capacity.
 _Avoid_: Locked task, fixed
 
 **Pull**:
-Filling a Lane from the Junkyard with Tasks carrying all of the chosen Tags, in Deadline → Priority → creation order, up to the Lane's maximum; Tasks already in the Lane that don't match go back to the Junkyard.
+Filling a Lane from the Junkyard with Tasks carrying all of the chosen Tags, in Deadline → Priority → creation order, while they fit the Lane's Capacity; Tasks already in the Lane that don't match go back to the Junkyard.
 _Avoid_: Fetch, grab
+
+**Capacity**:
+How much work a Lane holds: its date's Working Hours minus Locks, in minutes, with a Break between Tasks. On a day without Working Hours, a number of Tasks instead.
+_Avoid_: Limit, maximum, slots
+
+**Agentic Task**:
+A Task that runs on its own, e.g. carried out by an agent, while you supervise. It overlaps other work on the Timeline and doesn't use the Lane's Capacity.
+_Avoid_: Background task, bot task
 
 **Timeline**:
 The hour-by-hour schedule of one date, on which a Lane's Tasks are placed.

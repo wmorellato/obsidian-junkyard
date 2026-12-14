@@ -6,7 +6,7 @@ A **Pull** fills one Lane from the Junkyard with tasks carrying **all** of the c
 
 1. Tasks already in the Lane that are **Pinned**, or that carry all the tags, **stay**.
 2. The rest **go back** to the Junkyard.
-3. The free room (the Lane limit minus what stayed) is filled from the Junkyard in this order:
+3. The Lane's remaining [Capacity](lanes.md) is filled from the Junkyard in this order (a task too long for the time left is skipped, and a shorter one after it may still fit):
    1. **Deadline**, soonest first, with tasks that have no deadline last;
    2. then **Priority**, P1 first;
    3. then **creation date**, oldest first.
@@ -21,4 +21,5 @@ In the tag field, type to search and press Enter (or Tab) to add a tag; press En
 
 | Setting | Effect |
 |---|---|
-| Tasks per Lane / Per-weekday limit | The most tasks a Pull leaves in the Lane. |
+| Working Hours, Locks, Default duration, Break | Set a Lane's Capacity. |
+| Tasks per Lane / Per-weekday limit | The most tasks a Pull leaves in a Lane on a day without Working Hours. |

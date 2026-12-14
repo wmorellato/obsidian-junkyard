@@ -1,11 +1,13 @@
+import { dayCapacity, fits, isFull, laneLoad, type LaneBudget, type LaneLoad, type Timing } from "../domain/capacity";
 import { weekdayOf } from "../domain/dates";
 import { planPull, planRoutineFill, tasksToRollOver } from "../domain/pull";
-import { byLaneOrder, type IsoDate, type Task } from "../domain/task";
+import { byLaneOrder, type IsoDate, type Task, type TaskId } from "../domain/task";
 import { parseHm } from "../domain/dates";
 import type { JunkyardSettings } from "../settings/settings";
 import type { HistoryRecorder } from "./history";
 import type { TaskRepository } from "./ports";
 import type { TaskService } from "./taskService";
+import { dayFrame } from "./timelineService";
 
 /** Remembers which dates already had their Routines filled automatically. */
 export interface RoutineFillLedger {
@@ -23,14 +25,37 @@ export class PlanningService {
     private readonly ledger: RoutineFillLedger,
   ) {}
 
-  laneMax(date: IsoDate): number {
+  /** Capacity from Working Hours minus Locks; days without Working Hours use the Task limit instead. */
+  laneBudget(date: IsoDate): LaneBudget {
     const s = this.settings();
-    return s.laneMaxByWeekday[weekdayOf(date)] ?? s.laneMax;
+    const { working, locks } = dayFrame(s, date);
+    if (working) return { kind: "minutes", capacity: dayCapacity(working, locks) };
+    return { kind: "count", max: s.laneMaxByWeekday[weekdayOf(date)] ?? s.laneMax };
+  }
+
+  timing(): Timing {
+    const s = this.settings();
+    return { defaultDuration: s.defaultDuration, breakMinutes: s.breakMinutes };
+  }
+
+  /** What the Lane's open Tasks use of its budget, against the budget itself. */
+  laneUsage(date: IsoDate): { load: LaneLoad; budget: LaneBudget; full: boolean } {
+    const lane = this.tasks.laneTasks(date);
+    const budget = this.laneBudget(date);
+    return { load: laneLoad(lane, this.timing()), budget, full: isFull(lane, budget, this.timing()) };
+  }
+
+  /** Whether the Task can join the Lane (a Task already in it always can). */
+  canAccept(date: IsoDate, id: TaskId): boolean {
+    const task = this.repo.get(id);
+    if (!task) return false;
+    const lane = this.tasks.laneTasks(date);
+    return lane.some((t) => t.id === id) || fits(lane, task, this.laneBudget(date), this.timing());
   }
 
   async pull(date: IsoDate, tags: string[]): Promise<{ added: number; returned: number }> {
     const lane = this.tasks.laneTasks(date);
-    const plan = planPull(lane, this.junkyard(), tags, this.laneMax(date));
+    const plan = planPull(lane, this.junkyard(), tags, this.laneBudget(date), this.timing());
     for (const t of plan.returned) await this.tasks.returnToJunkyard(t.id, "pull");
     await this.addToLane(date, plan.added, { tags });
     return { added: plan.added.length, returned: plan.returned.length };
@@ -48,8 +73,8 @@ export class PlanningService {
         lane,
         this.junkyard(),
         { tag: r.tag, minutes },
-        { defaultDuration: s.defaultDuration, breakMinutes: s.breakMinutes },
-        this.laneMax(date),
+        this.timing(),
+        this.laneBudget(date),
       );
       await this.addToLane(date, picks, { routine: r.name });
       added += picks.length;

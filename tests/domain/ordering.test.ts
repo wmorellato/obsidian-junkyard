@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byPullOrder, hasAllTags, normalizeTag } from "../../src/domain/task";
+import { byLaneOrder, byPullOrder, hasAllTags, normalizeTag } from "../../src/domain/task";
 import { task } from "./factory";
 
 describe("pull order", () => {
@@ -20,6 +20,15 @@ describe("pull order", () => {
     const a = task({ id: "a", created: "2026-01-05T10:00:00" });
     const b = task({ id: "b", created: "2026-01-02T10:00:00" });
     expect([a, b].sort(byPullOrder).map((t) => t.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("lane order", () => {
+  it("keeps agentic tasks after the others, whatever their order", () => {
+    const bot = task({ id: "bot", agentic: true, order: 0 });
+    const a = task({ id: "a", order: 2 });
+    const b = task({ id: "b", order: 1 });
+    expect([bot, a, b].sort(byLaneOrder).map((t) => t.id)).toEqual(["b", "a", "bot"]);
   });
 });
 

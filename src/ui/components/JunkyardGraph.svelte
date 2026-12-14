@@ -2,7 +2,7 @@
   import { forceCollide } from "d3-force-3d";
   import ForceGraph from "force-graph";
   import { onMount } from "svelte";
-  import type { Task } from "../../domain/task";
+  import type { Priority, Task } from "../../domain/task";
   import { buildGraph, matchesSelection, type GraphLink, type GraphNode } from "../graphModel";
 
   let {
@@ -12,6 +12,7 @@
     search,
     tagColor,
     taskColor,
+    priorityColors = null,
     linkOpacity,
     onopen,
   }: {
@@ -21,6 +22,8 @@
     search: string;
     tagColor: string;
     taskColor: string;
+    /** When set, each task ring takes its Priority's colour. */
+    priorityColors?: Record<Priority, string> | null;
     linkOpacity: number;
     onopen: (task: Task) => void;
   } = $props();
@@ -76,7 +79,7 @@
       ctx.fillStyle = selected ? theme.accent : theme.bg;
       ctx.fill();
       ctx.lineWidth = 1.5 / Math.max(scale, 0.6);
-      ctx.strokeStyle = selected ? theme.accent : taskColor || theme.node;
+      ctx.strokeStyle = selected ? theme.accent : priorityColors?.[n.task!.priority] || taskColor || theme.node;
       ctx.stroke();
     }
     if (selected) {

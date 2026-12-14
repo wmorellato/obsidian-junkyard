@@ -35,6 +35,7 @@ function context(today: string) {
     taskService: h.taskService,
     planning: h.planning,
     timeline: h.timeline,
+    issues: { fetch: async () => ({ title: "", description: "", tags: [], url: "" }) },
     today: () => today,
     updateSettings: async () => {},
     openNote: noop,

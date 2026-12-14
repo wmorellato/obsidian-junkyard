@@ -43,6 +43,11 @@ export function parseHm(hm: string): Minutes {
   return Number(m[1]) * 60 + Number(m[2]);
 }
 
+/** Rounds up to the next multiple of `step` minutes. */
+export function ceilTo(minutes: Minutes, step: number): Minutes {
+  return Math.ceil(minutes / step) * step;
+}
+
 export function formatHm(minutes: Minutes): string {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }

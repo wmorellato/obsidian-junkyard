@@ -104,4 +104,28 @@ describe("planTimeline", () => {
     );
     expect(r.placements.map((p) => p.start)).toEqual([h("09:00"), h("10:10"), h("13:00")]);
   });
+
+  describe("agentic tasks", () => {
+    it("start together at the first unlocked minute and take no time from other tasks", () => {
+      const r = planTimeline(
+        base({
+          locks: [{ start: h("08:00"), end: h("09:30") }],
+          tasks: [task({ id: "a" })],
+          agentic: [task({ id: "bot1", agentic: true, duration: 240 }), task({ id: "bot2", agentic: true })],
+        }),
+      );
+      expect(r.placements).toEqual([
+        { taskId: "a", start: h("09:30"), end: h("10:30") },
+        { taskId: "bot1", start: h("09:30"), end: h("13:30") },
+        { taskId: "bot2", start: h("09:30"), end: h("10:30") },
+      ]);
+    });
+
+    it("are cut at the end of Working Hours, and unscheduled when Locks cover the day", () => {
+      const long = task({ id: "bot", agentic: true, duration: 600 });
+      expect(planTimeline(base({ agentic: [long] })).placements[0]).toEqual({ taskId: "bot", start: h("09:00"), end: h("17:00") });
+      const locked = planTimeline(base({ locks: [{ start: h("09:00"), end: h("17:00") }], agentic: [long] }));
+      expect(locked.unscheduled).toEqual(["bot"]);
+    });
+  });
 });

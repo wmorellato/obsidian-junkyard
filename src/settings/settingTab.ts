@@ -107,7 +107,23 @@ export class JunkyardSettingTab extends PluginSettingTab {
         row.addColorPicker((c) =>
           c.setValue(this.s.priorityColors[p]).onChange((v) => this.save({ priorityColors: { ...this.s.priorityColors, [p]: v } })),
         );
-    });
+    });    new Setting(el)
+      .setName("Agentic colour")
+      .setDesc("Agentic tasks run on their own while you supervise. They use this colour on cards and the Timeline.")
+      .addColorPicker((c) => c.setValue(this.s.agenticColor).onChange((v) => this.save({ agenticColor: v })))
+      .addExtraButton((b) =>
+        b.setIcon("rotate-ccw").setTooltip("Default").onClick(() => this.save({ agenticColor: DEFAULT_SETTINGS.agenticColor }, true)),
+      );
+    new Setting(el)
+      .setName("GitHub token")
+      .setDesc(
+        "Optional. Lets new tasks be filled from issues in private repositories and raises GitHub's rate limit. A fine-grained token with read access to Issues is enough. Stored in plain text in this plugin's data.json, so it syncs with your vault settings.",
+      )
+      .addText((t) => {
+        t.inputEl.type = "password";
+        t.inputEl.autocomplete = "off";
+        t.setPlaceholder("github_pat_…").setValue(this.s.githubToken).onChange((v) => this.save({ githubToken: v.trim() }));
+      });
   }
 
   private lanes(el: HTMLElement) {
@@ -120,11 +136,11 @@ export class JunkyardSettingTab extends PluginSettingTab {
       });
     new Setting(el).setName("Show weekends").addToggle((t) => t.setValue(this.s.showWeekends).onChange((v) => this.save({ showWeekends: v })));
     new Setting(el)
-      .setName("Tasks per Lane")
-      .setDesc("The maximum a Lane holds. Pulls stop there and full Lanes refuse drops.")
+      .setName("Tasks per Lane on days without Working Hours")
+      .setDesc("On days with Working Hours a Lane holds as much work as fits in them, minus Locks and Breaks. On other days it holds this many tasks. Agentic tasks never count.")
       .addSlider((s) => s.setLimits(1, 20, 1).setValue(this.s.laneMax).setDynamicTooltip().onChange((v) => this.save({ laneMax: v })));
 
-    const perDay = new Setting(el).setName("Per-weekday limit and colour").setDesc("Leave the limit empty to use the default above.");
+    const perDay = new Setting(el).setName("Per-weekday limit and colour").setDesc("The limit applies only on days without Working Hours. Leave it empty to use the default above.");
     perDay.settingEl.addClass("jy-settings-stack");
     const grid = perDay.controlEl.createDiv({ cls: "jy-settings-weekdays" });
     for (const w of WEEKDAYS) {
@@ -244,6 +260,10 @@ export class JunkyardSettingTab extends PluginSettingTab {
 
   private graph(el: HTMLElement) {
     new Setting(el).setName("Junkyard graph").setHeading();
+    new Setting(el)
+      .setName("Colour tasks by Priority")
+      .setDesc("Task rings use the Priority colours. Turn off to use one task colour.")
+      .addToggle((t) => t.setValue(this.s.graphColorByPriority).onChange((v) => this.save({ graphColorByPriority: v })));
     for (const [key, name] of [["graphTagColor", "Tag colour"], ["graphTaskColor", "Task colour"]] as const) {
       new Setting(el)
         .setName(name)

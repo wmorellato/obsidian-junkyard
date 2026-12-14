@@ -1,5 +1,6 @@
 import type { App } from "obsidian";
 import type { Readable, Writable } from "svelte/store";
+import type { IssueSource } from "../app/ports";
 import type { PlanningService } from "../app/planningService";
 import type { TaskService } from "../app/taskService";
 import type { TimelineService } from "../app/timelineService";
@@ -14,6 +15,8 @@ export interface JunkyardContext {
   taskService: TaskService;
   planning: PlanningService;
   timeline: TimelineService;
+  /** Reads GitHub issues to start a Task from. */
+  issues: IssueSource;
   today(): IsoDate;
   updateSettings(patch: Partial<JunkyardSettings>): Promise<void>;
   openNote(task: Task): void;

@@ -18,6 +18,8 @@ export interface TimelineInput {
   fixed: readonly FixedBlock[];
   /** Tasks to place, in Lane order. */
   tasks: readonly Task[];
+  /** Agentic Tasks: they overlap other work, so each starts at the first unlocked minute. */
+  agentic?: readonly Task[];
   defaultDuration: number;
   breakMinutes: number;
 }
@@ -79,8 +81,27 @@ export function planTimeline(input: TimelineInput): TimelinePlan {
     if (!placed) unscheduled.push(task.id);
   }
 
+  const agenticStart = firstUnlockedMinute(input.working, input.locks);
+  for (const task of input.agentic ?? []) {
+    if (agenticStart === null) {
+      unscheduled.push(task.id);
+      continue;
+    }
+    const end = Math.min(agenticStart + durationOf(task, input.defaultDuration), input.working.end);
+    placements.push({ taskId: task.id, start: agenticStart, end });
+  }
+
   placements.sort((a, b) => a.start - b.start);
   return { placements, unscheduled };
+}
+
+/** Earliest minute within Working Hours not covered by a Lock, or null when Locks cover the whole day. */
+function firstUnlockedMinute(working: Interval, locks: readonly Interval[]): Minutes | null {
+  let t = working.start;
+  for (const l of [...locks].sort((a, b) => a.start - b.start)) {
+    if (l.start <= t && l.end > t) t = l.end;
+  }
+  return t < working.end ? t : null;
 }
 
 function buildSegments(input: TimelineInput): Segment[] {

@@ -2,7 +2,7 @@
   import { get } from "svelte/store";
   import { planPull } from "../../domain/pull";
   import type { JunkyardContext } from "../context";
-  import { allTags, formatDate } from "../format";
+  import { allTags, formatDate, formatMinutes } from "../format";
   import TagPicker from "./TagPicker.svelte";
 
   let { ctx, date, presetTags = [], close }: { ctx: JunkyardContext; date: string; presetTags?: string[]; close: () => void } =
@@ -12,8 +12,10 @@
   let tags = $state<string[]>([...presetTags]);
 
   const lane = ctx.taskService.laneTasks(date);
-  const max = ctx.planning.laneMax(date);
-  const plan = $derived(planPull(lane, all, tags, max));
+  const budget = ctx.planning.laneBudget(date);
+  const timing = ctx.planning.timing();
+  const plan = $derived(planPull(lane, all, tags, budget, timing));
+  const limit = budget.kind === "minutes" ? `${formatMinutes(budget.capacity)} of work, Breaks included` : `${budget.max} tasks`;
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -35,7 +37,7 @@
       <li><strong>{plan.added.length}</strong> from the Junkyard, by deadline, priority and age</li>
       <li><strong>{plan.kept.length}</strong> already here stay (pinned or matching)</li>
       <li class:jy-warn={plan.returned.length > 0}><strong>{plan.returned.length}</strong> go back to the Junkyard</li>
-      <li class="jy-muted">Lane limit: {max}</li>
+      <li class="jy-muted">Lane holds {limit}</li>
     </ul>
     {#if plan.added.length}
       <ol class="jy-pull-list">

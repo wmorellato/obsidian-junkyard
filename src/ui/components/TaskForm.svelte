@@ -3,6 +3,7 @@
   import { PRIORITIES, type Priority, type Task } from "../../domain/task";
   import type { JunkyardContext } from "../context";
   import { allTags } from "../format";
+  import Icon from "./Icon.svelte";
   import TagPicker from "./TagPicker.svelte";
 
   let { ctx, task, presetTags = [], close }: { ctx: JunkyardContext; task?: Task; presetTags?: string[]; close: () => void } =
@@ -16,8 +17,37 @@
   let priority = $state<Priority>(task?.priority ?? settings.defaultPriority);
   let duration = $state<number | "">(task?.duration ?? "");
   let description = $state(task?.description ?? "");
+  let issue = $state(task?.issue ?? "");
+  let agentic = $state(task?.agentic ?? false);
   let error = $state("");
   let saving = $state(false);
+  let fetching = $state(false);
+
+  /** Fills the form from a GitHub issue. Only empty fields are filled; labels join the chosen tags. */
+  async function fillFromIssue(link = issue) {
+    if (!link.trim() || fetching) return;
+    fetching = true;
+    error = "";
+    try {
+      const f = await ctx.issues.fetch(link);
+      issue = f.url;
+      if (!title.trim()) title = f.title;
+      if (!description.trim()) description = f.description;
+      tags = [...new Set([...tags, ...f.tags])];
+    } catch (err) {
+      error = (err as Error).message;
+    } finally {
+      fetching = false;
+    }
+  }
+
+  function onIssuePaste(e: ClipboardEvent) {
+    const text = e.clipboardData?.getData("text/plain") ?? "";
+    if (!text.trim()) return;
+    e.preventDefault();
+    issue = text.trim();
+    void fillFromIssue(issue);
+  }
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -33,6 +63,8 @@
       priority,
       duration: duration === "" ? undefined : Number(duration),
       description,
+      issue: issue.trim() || undefined,
+      agentic: agentic || undefined,
     };
     try {
       if (task) await ctx.taskService.edit(task.id, fields);
@@ -46,6 +78,27 @@
 </script>
 
 <form class="jy-form" onsubmit={submit}>
+  <div class="jy-field">
+    <label for="jy-issue">GitHub issue <small class="jy-muted">optional · paste a link to fill the form</small></label>
+    <div class="jy-input-row">
+      <input
+        id="jy-issue"
+        type="text"
+        bind:value={issue}
+        onpaste={onIssuePaste}
+        onkeydown={(e) => {
+          if (e.key === "Enter") (e.preventDefault(), void fillFromIssue());
+        }}
+        placeholder="https://github.com/owner/repo/issues/12"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <button type="button" class="jy-btn" onclick={() => fillFromIssue()} disabled={!issue.trim() || fetching} aria-busy={fetching}>
+        <Icon name={fetching ? "loader" : "download"} /> {fetching ? "Filling…" : "Fill"}
+      </button>
+    </div>
+  </div>
+
   <label class="jy-field">
     <span>Title</span>
     <!-- svelte-ignore a11y_autofocus -->
@@ -85,6 +138,14 @@
       {/each}
     </div>
   </div>
+
+  <label class="jy-toggle-field" style:--jy-agentic-color={settings.agenticColor}>
+    <input type="checkbox" bind:checked={agentic} />
+    <span class="jy-toggle-text">
+      <span class="jy-toggle-title"><Icon name="bot" /> Agentic</span>
+      <small class="jy-muted">Runs on its own while you supervise. Overlaps other work and doesn't use up the Lane.</small>
+    </span>
+  </label>
 
   <label class="jy-field">
     <span>Description</span>

@@ -8,7 +8,9 @@ One Lane per **calendar date**, for one week at a time. Use the arrows to move b
 
 - **Drag** a card to reorder it within a Lane or to move it to another Lane. A card you place by hand is **Pinned**: a later Pull won't remove it.
 - **Drag** a card onto the **Junkyard** drawer on the left to send it back.
-- A Lane holds at most its **limit** of open tasks (shown as `3/5`). A full Lane refuses new drops and says so (*Lane full · 5/5*), but you can still reorder inside it.
+- A Lane holds as much work as fits in its day: its **Capacity** is the Working Hours minus Locks, and each task takes its Duration plus a Break. The header shows what's planned against it (`4h30 / 7h`). A Lane that can't take a task refuses the drop and says so (*Doesn't fit · 6h40 / 7h*), but you can still reorder inside it.
+- On a day **without Working Hours** (weekends by default), a Lane holds a number of tasks instead (`3/5`).
+- **Agentic tasks** don't use up a Lane. They sit at the bottom with a golden tint and a bot icon, and the header counts them separately (`+2 agentic`).
 - Without a mouse, use a card's **⋯ → Move to…**.
 - Past Lanes are read-only. When Obsidian opens, unfinished tasks from past dates go back to the Junkyard automatically, each recorded in History as `rolled-over`.
 
@@ -39,7 +41,7 @@ Each Lane shows its weekday colour as a dot and a thin top edge; the rest stays 
 |---|---|
 | Week starts on | First day shown. |
 | Show weekends | Hide Saturday and Sunday. |
-| Tasks per Lane | Default limit for every Lane. |
-| Per-weekday limit and colour | Override the limit for a weekday, and set each weekday's colour. |
+| Tasks per Lane on days without Working Hours | How many tasks a Lane holds on a day without Working Hours. |
+| Per-weekday limit and colour | Override that limit for a weekday, and set each weekday's colour. |
 | Palette | Colours offered in the Lane colour dialog. |
 | Lane date format | Moment.js format of Lane headers. |

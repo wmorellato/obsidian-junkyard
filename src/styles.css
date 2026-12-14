@@ -471,9 +471,21 @@
   color: var(--text-muted);
   padding: 0 var(--size-4-1);
 }
+.jy-lane-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .jy-lane-count.is-full {
   color: var(--text-normal);
   font-weight: var(--font-semibold);
+}
+.jy-lane-count.is-over {
+  color: var(--text-error);
+}
+.jy-lane-agentic {
+  margin-left: var(--size-4-1);
+  font-weight: var(--font-normal);
+  color: var(--text-faint);
 }
 
 .jy-lane-body {
@@ -575,6 +587,38 @@
   background: transparent;
   box-shadow: none;
 }
+/* Agentic cards: a golden tint and border all round, plus a bot mark before the title. */
+.jy-card.is-agentic {
+  background: color-mix(in srgb, var(--jy-agentic-color, #c9b458) 7%, var(--jy-surface));
+  border-color: color-mix(in srgb, var(--jy-agentic-color, #c9b458) 45%, var(--jy-border));
+  box-shadow: none;
+}
+.jy-card.is-agentic:not(.is-done) .jy-card-title,
+.jy-card.is-agentic:not(.is-done) .jy-card-desc {
+  opacity: 0.85;
+}
+.jy-card.is-agentic:hover {
+  border-color: color-mix(in srgb, var(--jy-agentic-color, #c9b458) 75%, var(--jy-border));
+}
+.jy-card.is-agentic:hover .jy-card-title,
+.jy-card.is-agentic:hover .jy-card-desc,
+.jy-card.is-agentic:focus-within .jy-card-title {
+  opacity: 1;
+}
+.jy-card.is-agentic.is-done {
+  background: transparent;
+}
+.jy-agentic-mark {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 3px;
+  color: color-mix(in srgb, var(--jy-agentic-color, #c9b458) 60%, var(--text-normal));
+}
+.jy-agentic-mark .jy-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
 .jy-card.is-done .jy-card-title {
   color: var(--text-muted);
   text-decoration: line-through;
@@ -707,6 +751,18 @@
   width: 12px;
   height: 12px;
   color: var(--text-faint);
+}
+.jy-issue-link {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+.jy-issue-link:hover,
+.jy-issue-link:focus-visible {
+  color: var(--text-accent);
+}
+.jy-issue-link .jy-icon svg {
+  width: 12px;
+  height: 12px;
 }
 
 .jy-check {
@@ -935,6 +991,102 @@
   opacity: 1;
 }
 
+/* Agentic blocks run alongside other work: they live in a gutter on the right, split into
+   sub-columns when several overlap. Hatching marks them as unattended without relying on colour. */
+.jy-grid {
+  --jy-agentic-color: #c9b458;
+  --jy-agentic-gutter: clamp(112px, 30%, 280px);
+  --jy-agentic-gap: 3px;
+}
+.jy-grid.has-agentic .jy-block:not(.is-agentic) {
+  right: calc(var(--jy-agentic-gutter) + var(--size-4-3));
+}
+.jy-block.is-agentic {
+  --jy-agentic-width: calc(
+    (var(--jy-agentic-gutter) - (var(--jy-agentic-cols) - 1) * var(--jy-agentic-gap)) / var(--jy-agentic-cols)
+  );
+  left: auto;
+  /* First column on the left, reading order. */
+  right: calc(
+    var(--size-4-2) + (var(--jy-agentic-cols) - 1 - var(--jy-agentic-col)) * (var(--jy-agentic-width) + var(--jy-agentic-gap))
+  );
+  width: var(--jy-agentic-width);
+  gap: var(--size-4-1);
+  padding: 3px var(--size-4-1);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--jy-agentic-color) 14%, transparent) 0 5px,
+      transparent 5px 11px
+    ),
+    color-mix(in srgb, var(--jy-agentic-color) 10%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--jy-agentic-color) 55%, transparent);
+  opacity: 0.78;
+  transition:
+    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms ease-out;
+}
+.jy-block.is-agentic:hover,
+.jy-block.is-agentic:focus-visible,
+.jy-block.is-agentic:focus-within,
+.jy-block.is-agentic.is-dragging {
+  opacity: 1;
+  z-index: 4;
+}
+.jy-block.is-agentic .jy-block-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: var(--font-medium);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.3;
+}
+.jy-block.is-agentic.is-short .jy-block-title {
+  -webkit-line-clamp: 1;
+}
+.jy-block.is-agentic .jy-block-time {
+  white-space: nowrap;
+}
+.jy-block.is-agentic .jy-block-title .jy-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 3px;
+  color: color-mix(in srgb, var(--jy-agentic-color) 60%, var(--text-normal));
+}
+.jy-block.is-agentic .jy-block-title .jy-icon svg,
+.jy-block.is-agentic .jy-check {
+  width: 12px;
+  height: 12px;
+}
+.jy-block.is-agentic .jy-check {
+  flex-basis: 12px;
+  height: 12px !important;
+}
+.jy-block.is-agentic .jy-block-menu {
+  opacity: 0;
+}
+.jy-block.is-agentic:hover .jy-block-menu,
+.jy-block.is-agentic .jy-block-menu:focus-visible {
+  opacity: 1;
+}
+.jy-block.is-agentic .jy-block-resize::after {
+  width: 16px;
+  margin-left: -8px;
+  background: color-mix(in srgb, var(--jy-agentic-color) 80%, transparent);
+}
+.jy-block.is-agentic.is-done {
+  background: var(--jy-surface-2);
+  border-color: var(--jy-border);
+  border-style: dashed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-block.is-agentic {
+    transition: none;
+  }
+}
+
 .jy-now {
   position: absolute;
   left: -6px;
@@ -1027,8 +1179,72 @@
   color: var(--text-muted);
   flex: 1;
 }
-.jy-field > span {
+.jy-field > span,
+.jy-field > label {
   font-weight: var(--font-medium);
+}
+.jy-toggle-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--jy-border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.jy-toggle-field:has(input:checked) {
+  background: color-mix(in srgb, var(--jy-agentic-color) 9%, transparent);
+  border-color: color-mix(in srgb, var(--jy-agentic-color) 55%, var(--jy-border));
+}
+.jy-toggle-field input {
+  margin-top: 3px;
+}
+.jy-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.jy-toggle-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+}
+.jy-toggle-title .jy-icon svg {
+  width: 14px;
+  height: 14px;
+  color: color-mix(in srgb, var(--jy-agentic-color) 60%, var(--text-normal));
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-toggle-field {
+    transition: none;
+  }
+}
+.jy-input-row {
+  display: flex;
+  gap: var(--size-4-2);
+}
+.jy-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+.jy-input-row .jy-btn[aria-busy="true"] .svg-icon {
+  animation: jy-spin 0.9s linear infinite;
+}
+@keyframes jy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-input-row .jy-btn[aria-busy="true"] .svg-icon {
+    animation: none;
+  }
 }
 .jy-field input,
 .jy-field textarea {

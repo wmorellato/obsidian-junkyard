@@ -35,10 +35,14 @@ export interface Task {
   /** Position inside its Lane; lower comes first. */
   order?: number;
   pinned: boolean;
+  /** Runs on its own (e.g. by an agent) while you supervise: it overlaps other work and doesn't use up a Lane. */
+  agentic?: boolean;
   scheduled?: ScheduledSlot;
   /** ISO date-time of completion. */
   completed?: string;
   description: string;
+  /** Link to the GitHub issue the Task came from. */
+  issue?: string;
   /** Vault path of the Task's note, when stored in a vault. */
   path?: string;
 }
@@ -75,8 +79,9 @@ export function byPullOrder(a: Task, b: Task): number {
   return a.created < b.created ? -1 : a.created > b.created ? 1 : 0;
 }
 
-/** Lane display order: explicit order first, then pull order. */
+/** Lane display order: agentic Tasks last, then explicit order, then pull order. */
 export function byLaneOrder(a: Task, b: Task): number {
+  if (!!a.agentic !== !!b.agentic) return a.agentic ? 1 : -1;
   const ao = a.order ?? Number.MAX_SAFE_INTEGER;
   const bo = b.order ?? Number.MAX_SAFE_INTEGER;
   return ao !== bo ? ao - bo : byPullOrder(a, b);

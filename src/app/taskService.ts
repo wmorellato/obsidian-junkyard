@@ -16,7 +16,7 @@ export class TaskService {
     return task;
   }
 
-  async edit(id: TaskId, patch: Pick<TaskPatch, "title" | "tags" | "deadline" | "priority" | "duration" | "description">) {
+  async edit(id: TaskId, patch: Pick<TaskPatch, "title" | "tags" | "deadline" | "priority" | "duration" | "description" | "issue" | "agentic">) {
     const before = this.must(id);
     const task = await this.repo.update(id, patch);
     const fields = (Object.keys(patch) as (keyof typeof patch)[]).filter(

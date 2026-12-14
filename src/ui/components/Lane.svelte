@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Menu } from "obsidian";
+  import { isFull, laneLoad, type LaneBudget, type Timing } from "../../domain/capacity";
   import { byLaneOrder, type IsoDate, type Task } from "../../domain/task";
   import type { JunkyardContext } from "../context";
-  import { formatDate, sentMessage } from "../format";
+  import { formatDate, sentMessage, usageDescription, usageLabel } from "../format";
   import { beginDrag, dragState } from "../dnd";
   import Icon from "./Icon.svelte";
   import TaskCard from "./TaskCard.svelte";
@@ -13,7 +14,8 @@
     tasks,
     today,
     color,
-    max,
+    budget,
+    timing,
     dateFormat,
     createdFormat,
     descriptionLines,
@@ -26,7 +28,8 @@
     tasks: Task[];
     today: IsoDate;
     color: string;
-    max: number;
+    budget: LaneBudget;
+    timing: Timing;
     dateFormat: string;
     createdFormat: string;
     descriptionLines: number;
@@ -39,7 +42,10 @@
   const isToday = $derived(date === today);
   const open = $derived(tasks.filter((t) => t.status === "lane").sort(byLaneOrder));
   const done = $derived(tasks.filter((t) => t.status === "warehouse"));
-  const full = $derived(open.length >= max);
+  const load = $derived(laneLoad(open, timing));
+  const full = $derived(isFull(open, budget, timing));
+  const over = $derived(budget.kind === "minutes" ? load.minutes > budget.capacity : load.count > budget.max);
+  const agenticCount = $derived(open.filter((t) => t.agentic).length);
 
   let dropIndex = $state<number | null>(null);
   /** Why a drag hovering this Lane can't be dropped, shown instead of a silent no-drop cursor. */
@@ -61,14 +67,13 @@
   function accepts(): boolean {
     const id = $dragState?.taskId;
     if (!id || past) return false;
-    const fromHere = open.some((t) => t.id === id);
-    return fromHere || !full;
+    return ctx.planning.canAccept(date, id);
   }
 
   function onDragOver(e: DragEvent) {
     if (!$dragState) return;
     if (!accepts()) {
-      refusal = past ? "Past days are read-only" : `Lane full · ${open.length}/${max}`;
+      refusal = past ? "Past days are read-only" : `Doesn't fit · ${usageLabel(load, budget)}`;
       return;
     }
     refusal = null;
@@ -149,7 +154,10 @@
       {#if isToday}<span class="jy-badge">Today</span>{/if}
     </h3>
     {#if !collapsed}
-      <span class="jy-lane-count" class:is-full={full} title={`${open.length} of ${max} tasks`}>{open.length}/{max}</span>
+      <span class="jy-lane-count" class:is-full={full} class:is-over={over} title={usageDescription(load, budget)}>
+        {usageLabel(load, budget)}
+        {#if agenticCount}<span class="jy-lane-agentic" title="Agentic tasks run alongside and don't use up the Lane">+{agenticCount} agentic</span>{/if}
+      </span>
       <button type="button" class="clickable-icon" aria-label="Lane actions" onclick={laneMenu}><Icon name="more-vertical" /></button>
     {/if}
   </header>

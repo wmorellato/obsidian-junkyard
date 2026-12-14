@@ -36,10 +36,13 @@ const t = (title: string, tags: string[], extra: Partial<Task> = {}): Task => ({
 const d = (k: number) => addDays(today, k);
 const tasks: Task[] = [
   t("Write billing endpoint", ["backend", "api"], { status: "lane", lane: today, order: 0, priority: 1, deadline: d(1), description: "POST /invoices with idempotency keys. Reuse the retry middleware from payments." }),
-  t("Review onboarding PR", ["review", "ui"], { status: "lane", lane: today, order: 1, pinned: true, description: "Check focus order and the empty state copy." }),
+  t("Review onboarding PR", ["review", "ui"], { status: "lane", lane: today, order: 1, pinned: true, issue: "https://github.com/owner/repo/pull/40", description: "Check focus order and the empty state copy." }),
   t("Migrate cron jobs to queue", ["backend", "infra"], { status: "lane", lane: today, order: 2, deadline: d(-1), priority: 2 }),
   t("Read RFC on event sourcing", ["focus", "reading"], { status: "lane", lane: today, order: 3 }),
   t("Fix flaky login test", ["backend", "tests"], { status: "warehouse", lane: today, completed: `${today}T08:40:00Z` }),
+  t("Agent: migrate tests to vitest", ["backend", "tests"], { status: "lane", lane: today, order: 4, agentic: true, duration: 240, description: "Claude runs the migration; check in on the diff every hour." }),
+  t("Agent: triage issue backlog", ["chore"], { status: "lane", lane: today, order: 5, agentic: true, duration: 120, issue: "https://github.com/owner/repo/issues/12" }),
+  t("Agent: dependency upgrades", ["chore", "infra"], { status: "lane", lane: today, order: 6, agentic: true, duration: 90, scheduled: { start: 14 * 60, end: 15 * 60 + 30, fixed: true } }),
   t("Design tokens audit", ["ui", "design"], { status: "lane", lane: d(1), order: 0, description: "Inventory colours and spacing; propose a scale." }),
   t("Quarterly planning notes", ["planning"], { status: "lane", lane: d(1), order: 1, priority: 2, deadline: d(3) }),
   t("Pair on search indexing", ["backend", "search"], { status: "lane", lane: d(2), order: 0 }),
@@ -90,6 +93,13 @@ const ctx: JunkyardContext = {
   taskService,
   planning,
   timeline,
+  issues: {
+    fetch: async (link) => {
+      await new Promise((r) => setTimeout(r, 400));
+      if (!link.includes("github.com") && !link.includes("#")) throw new Error("That isn't a GitHub issue link.");
+      return { title: "Crash when saving an empty lane", description: "Steps to reproduce:\n\n1. Open Lanes\n2. …", tags: ["bug", "lanes"], url: "https://github.com/owner/repo/issues/12" };
+    },
+  },
   today: () => today,
   updateSettings: async (p) => settings.update((s) => ({ ...s, ...p })),
   openNote: log("open note"),

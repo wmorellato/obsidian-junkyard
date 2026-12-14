@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Writable } from "svelte/store";
+  import { fillLane } from "../../domain/capacity";
   import { addDays, weekDates } from "../../domain/dates";
   import { byPullOrder, hasAllTags, type Task } from "../../domain/task";
   import type { JunkyardContext } from "../context";
@@ -33,13 +34,12 @@
 
   async function sendSelected() {
     const picked = junk.filter((t) => selectedTasks.includes(t.id)).sort(byPullOrder);
-    const room = ctx.planning.laneMax(target) - ctx.taskService.laneTasks(target).length;
-    const moving = picked.slice(0, Math.max(0, room));
+    const moving = fillLane(ctx.taskService.laneTasks(target), picked, ctx.planning.laneBudget(target), ctx.planning.timing());
     for (const t of moving) await ctx.taskService.moveToLane(t.id, target);
     selectedTasks = [];
     ctx.notify(
       moving.length < picked.length
-        ? `Moved ${moving.length}; the Lane is full, ${picked.length - moving.length} stayed in the Junkyard.`
+        ? `Moved ${moving.length}; ${picked.length - moving.length} didn't fit and stayed in the Junkyard.`
         : `Moved ${moving.length} task(s) into ${formatDate(target, "dddd D MMM")}.`,
     );
   }
@@ -96,6 +96,7 @@
         {search}
         tagColor={$settings.graphTagColor}
         taskColor={$settings.graphTaskColor}
+        priorityColors={$settings.graphColorByPriority ? $settings.priorityColors : null}
         linkOpacity={$settings.graphLinkOpacity}
         onopen={(t) => ctx.openNote(t)}
       />

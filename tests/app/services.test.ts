@@ -70,11 +70,25 @@ describe("PlanningService", () => {
     expect(h.kinds("be")).toEqual(["pulled"]);
   });
 
-  it("uses the per-weekday maximum when set", async () => {
-    const junk = [1, 2, 3].map((i) => task({ id: `j${i}`, tags: ["be"] }));
-    const h = harness(junk, { laneMaxByWeekday: { 1: 2 } });
+  it("budgets a Lane by Working Hours minus Locks", async () => {
+    const lunch = { id: "l", name: "Lunch", weekdays: [1 as const], start: "12:00", end: "13:00" };
+    // 09:00–17:00 minus lunch = 420 minutes: six 60-minute Tasks with five 10-minute Breaks = 410.
+    const junk = [1, 2, 3, 4, 5, 6, 7].map((i) => task({ id: `j${i}`, tags: ["be"] }));
+    const h = harness(junk, { locks: [lunch] });
+    expect(h.planning.laneBudget(MON)).toEqual({ kind: "minutes", capacity: 420 });
     await h.planning.pull(MON, ["be"]);
-    expect(h.taskService.laneTasks(MON)).toHaveLength(2);
+    expect(h.taskService.laneTasks(MON)).toHaveLength(6);
+    expect(h.planning.laneUsage(MON)).toMatchObject({ load: { count: 6, minutes: 410 }, full: true });
+    expect(h.planning.canAccept(MON, "j7")).toBe(false);
+  });
+
+  it("uses the per-weekday Task limit on days without Working Hours", async () => {
+    const SUN = "2026-01-11";
+    const junk = [1, 2, 3].map((i) => task({ id: `j${i}`, tags: ["be"] }));
+    const h = harness(junk, { laneMaxByWeekday: { 0: 2 } });
+    expect(h.planning.laneBudget(SUN)).toEqual({ kind: "count", max: 2 });
+    await h.planning.pull(SUN, ["be"]);
+    expect(h.taskService.laneTasks(SUN)).toHaveLength(2);
   });
 
   it("fills Routines only once per date", async () => {
@@ -118,6 +132,41 @@ describe("TimelineService", () => {
     expect(h.repo.get("fixed")!.scheduled!.start).toBe(540);
     expect(h.repo.get("done")!.scheduled!.start).toBe(610);
     expect(h.repo.get("new")!.scheduled!.start).toBe(680);
+  });
+
+  it("refreshes from now: open blocks move after it, fixed and done ones stay", async () => {
+    const h = harness([
+      task({ id: "early", status: "lane", lane: MON, order: 0, scheduled: { start: 540, end: 600, fixed: false } }),
+      task({ id: "fixed", status: "lane", lane: MON, order: 1, scheduled: { start: 600, end: 660, fixed: true } }),
+      task({ id: "done", status: "warehouse", lane: MON, order: 2, scheduled: { start: 670, end: 730, fixed: false } }),
+      task({ id: "new", status: "lane", lane: MON, order: 3 }),
+    ]);
+    await h.timeline.refresh(MON, 11 * 60 + 2);
+    expect(h.repo.get("fixed")!.scheduled!.start).toBe(600);
+    expect(h.repo.get("done")!.scheduled!.start).toBe(670);
+    // 11:05 is busy with the done block until 12:10, so "early" goes after it plus a Break.
+    expect(h.repo.get("early")!.scheduled).toEqual({ start: 740, end: 800, fixed: false });
+    expect(h.repo.get("new")!.scheduled!.start).toBe(810);
+    expect(h.log.list({ taskId: "early" }).at(-1)!.data).toMatchObject({ refresh: true });
+  });
+
+  it("unschedules open Tasks when refreshing after Working Hours end", async () => {
+    const h = harness([task({ id: "a", status: "lane", lane: MON, scheduled: { start: 540, end: 600, fixed: false } })]);
+    const r = await h.timeline.refresh(MON, 18 * 60);
+    expect(r.unscheduled).toEqual(["a"]);
+    expect(h.repo.get("a")!.scheduled).toBeUndefined();
+  });
+
+  it("lets agentic Tasks overlap, and never lets a placed agentic block push other work", async () => {
+    const h = harness([
+      task({ id: "bot", status: "lane", lane: MON, order: 0, agentic: true, scheduled: { start: 540, end: 780, fixed: true } }),
+      task({ id: "bot2", status: "lane", lane: MON, order: 1, agentic: true }),
+      task({ id: "a", status: "lane", lane: MON, order: 2 }),
+    ]);
+    await h.timeline.send(MON);
+    expect(h.repo.get("bot")!.scheduled).toEqual({ start: 540, end: 780, fixed: true });
+    expect(h.repo.get("bot2")!.scheduled).toEqual({ start: 540, end: 600, fixed: false });
+    expect(h.repo.get("a")!.scheduled).toEqual({ start: 540, end: 600, fixed: false });
   });
 
   it("leaves Tasks unscheduled on a day without Working Hours", async () => {
