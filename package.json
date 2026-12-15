@@ -1,6 +1,6 @@
 {
   "name": "obsidian-junkyard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Junkyard: a tag-driven day-planning system for Obsidian.",
   "main": "main.js",
   "type": "module",
