@@ -17,6 +17,11 @@ export interface Interval {
 export interface ScheduledSlot extends Interval {
   /** True when the user placed the block by hand; re-sending the Lane keeps it where it is. */
   fixed: boolean;
+  /**
+   * Set when the Task is split around Locks: its pieces in time order (two or more).
+   * `start` is then the first piece's start and `end` the last piece's end.
+   */
+  parts?: Interval[];
 }
 
 export interface Task {
@@ -45,6 +50,18 @@ export interface Task {
   issue?: string;
   /** Vault path of the Task's note, when stored in a vault. */
   path?: string;
+}
+
+/** The pieces of time a slot occupies: its parts when split, otherwise the slot itself. */
+export function slotParts(slot: Interval & { parts?: readonly Interval[] }): Interval[] {
+  return slot.parts && slot.parts.length > 1 ? slot.parts.map((p) => ({ start: p.start, end: p.end })) : [{ start: slot.start, end: slot.end }];
+}
+
+/** Builds a slot from its pieces; one piece gives a plain slot without `parts`. */
+export function slotFromParts(parts: readonly Interval[], fixed: boolean): ScheduledSlot {
+  const sorted = [...parts].sort((a, b) => a.start - b.start);
+  const span = { start: sorted[0]!.start, end: sorted[sorted.length - 1]!.end, fixed };
+  return sorted.length > 1 ? { ...span, parts: sorted.map((p) => ({ start: p.start, end: p.end })) } : span;
 }
 
 export function normalizeTag(tag: string): string {

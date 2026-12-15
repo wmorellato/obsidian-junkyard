@@ -1,6 +1,6 @@
 import { ceilTo, parseHm, weekdayOf } from "../domain/dates";
 import { planTimeline, type FixedBlock, type TimelineInput } from "../domain/schedule";
-import { byLaneOrder, type Interval, type IsoDate, type Minutes, type Task, type TaskId } from "../domain/task";
+import { byLaneOrder, slotFromParts, slotParts, type Interval, type IsoDate, type Minutes, type Task, type TaskId } from "../domain/task";
 import type { JunkyardSettings } from "../settings/settings";
 import type { HistoryRecorder } from "./history";
 import type { TaskRepository } from "./ports";
@@ -57,7 +57,7 @@ export class TimelineService {
     // Agentic blocks stay put too, but they overlap other work instead of blocking it.
     const fixed: FixedBlock[] = staying
       .filter((t) => !t.agentic)
-      .map((t) => ({ taskId: t.id, interval: { start: t.scheduled!.start, end: t.scheduled!.end } }));
+      .flatMap((t) => slotParts(t.scheduled!).map((interval) => ({ taskId: t.id, interval })));
     const unplaced = all.filter((t) => t.status === "lane" && !fixedIds.has(t.id));
     const open = unplaced.filter((t) => !t.agentic);
     const agentic = unplaced.filter((t) => t.agentic);
@@ -80,14 +80,22 @@ export class TimelineService {
       agentic,
       defaultDuration: s.defaultDuration,
       breakMinutes: s.breakMinutes,
+      split: s.splitAroundLocks,
     };
     const plan = planTimeline(input);
 
     for (const p of plan.placements) {
       const t = this.repo.get(p.taskId)!;
-      if (t.scheduled?.start === p.start && t.scheduled.end === p.end && !t.scheduled.fixed) continue;
-      await this.repo.update(p.taskId, { scheduled: { start: p.start, end: p.end, fixed: false } });
-      this.history.record(p.taskId, "scheduled", { date, start: p.start, end: p.end, ...(opts.from !== undefined && { refresh: true }) });
+      const slot = slotFromParts(p.parts ?? [p], false);
+      if (t.scheduled && !t.scheduled.fixed && sameParts(t.scheduled, slot)) continue;
+      await this.repo.update(p.taskId, { scheduled: slot });
+      this.history.record(p.taskId, "scheduled", {
+        date,
+        start: p.start,
+        end: p.end,
+        ...(p.parts && { parts: p.parts.map((x) => [x.start, x.end]) }),
+        ...(opts.from !== undefined && { refresh: true }),
+      });
     }
     for (const id of plan.unscheduled) await this.clear(this.repo.get(id)!);
     return { placed: plan.placements.length, unscheduled: plan.unscheduled };
@@ -98,10 +106,18 @@ export class TimelineService {
     return this.send(date, { from: ceilTo(now, 5) });
   }
 
-  /** Places a block by hand; it stays put when the Lane is sent again. */
-  async place(id: TaskId, date: IsoDate, slot: Interval): Promise<void> {
-    await this.repo.update(id, { scheduled: { ...slot, fixed: true } });
-    this.history.record(id, "scheduled", { date, start: slot.start, end: slot.end, manual: true });
+  /** Places a block by hand, in one piece or several; it stays put when the Lane is sent again. */
+  async place(id: TaskId, date: IsoDate, slot: Interval | readonly Interval[]): Promise<void> {
+    const pieces = "start" in slot ? [slot] : slot;
+    const next = slotFromParts(pieces, true);
+    await this.repo.update(id, { scheduled: next });
+    this.history.record(id, "scheduled", {
+      date,
+      start: next.start,
+      end: next.end,
+      ...(next.parts && { parts: next.parts.map((x) => [x.start, x.end]) }),
+      manual: true,
+    });
   }
 
   async unschedule(id: TaskId): Promise<void> {
@@ -113,4 +129,10 @@ export class TimelineService {
     await this.repo.update(t.id, { scheduled: undefined });
     this.history.record(t.id, "unscheduled", { date: t.lane });
   }
+}
+
+function sameParts(a: Interval & { parts?: Interval[] }, b: Interval & { parts?: Interval[] }): boolean {
+  const pa = slotParts(a);
+  const pb = slotParts(b);
+  return pa.length === pb.length && pa.every((p, i) => p.start === pb[i]!.start && p.end === pb[i]!.end);
 }

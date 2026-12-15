@@ -18,6 +18,8 @@ export interface JunkyardContext {
   /** Reads GitHub issues to start a Task from. */
   issues: IssueSource;
   today(): IsoDate;
+  /** Today's date; updates when the day rolls over while Obsidian stays open. */
+  todayDate: Readable<IsoDate>;
   updateSettings(patch: Partial<JunkyardSettings>): Promise<void>;
   openNote(task: Task): void;
   newTask(defaults?: { tags?: string[] }): void;

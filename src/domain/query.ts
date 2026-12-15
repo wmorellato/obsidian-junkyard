@@ -1,5 +1,5 @@
 import { addDays, fromIsoDate, startOfWeek, toIsoDate, type Weekday } from "./dates";
-import { hasAllTags, normalizeTag, type IsoDate, type Task } from "./task";
+import { hasAllTags, normalizeTag, slotParts, type IsoDate, type Task } from "./task";
 
 /**
  * Task queries for Reports and ```junkyard``` note blocks.
@@ -283,7 +283,7 @@ export function cellText(t: Task, col: Column, f: CellFormat): string {
     case "lane":
       return t.lane ? f.dateFormat(t.lane) : "";
     case "scheduled":
-      return t.scheduled ? `${hm(t.scheduled.start)}–${hm(t.scheduled.end)}` : "";
+      return t.scheduled ? slotParts(t.scheduled).map((p) => `${hm(p.start)}–${hm(p.end)}`).join(", ") : "";
     case "duration":
       return t.duration ? `${t.duration} min` : "";
   }

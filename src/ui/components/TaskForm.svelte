@@ -22,6 +22,39 @@
   let error = $state("");
   let saving = $state(false);
   let fetching = $state(false);
+  /** The GitHub field stays folded away unless the task already links an issue. */
+  let issueOpen = $state(!!task?.issue);
+  let issueInput: HTMLInputElement | undefined = $state();
+  let tagPicker: { dismiss(): boolean } | undefined = $state();
+  let confirmingDiscard = $state(false);
+  let discardBtn: HTMLButtonElement | undefined = $state();
+
+  const snapshot = () => JSON.stringify([title, tags, deadline, priority, duration, description, issue, agentic]);
+  const initial = snapshot();
+  const dirty = () => snapshot() !== initial;
+
+  function toggleIssue() {
+    issueOpen = !issueOpen;
+    if (issueOpen) queueMicrotask(() => issueInput?.focus());
+  }
+
+  /**
+   * Escape, innermost first: close the tag list, then back out of the discard prompt,
+   * then ask before throwing away edits. Returns true when the dialog should stay open.
+   */
+  export function onEscape(): boolean {
+    if (tagPicker?.dismiss()) return true;
+    if (confirmingDiscard) {
+      confirmingDiscard = false;
+      return true;
+    }
+    if (dirty()) {
+      confirmingDiscard = true;
+      queueMicrotask(() => discardBtn?.focus());
+      return true;
+    }
+    return false;
+  }
 
   /** Fills the form from a GitHub issue. Only empty fields are filled; labels join the chosen tags. */
   async function fillFromIssue(link = issue) {
@@ -78,11 +111,17 @@
 </script>
 
 <form class="jy-form" onsubmit={submit}>
-  <div class="jy-field">
-    <label for="jy-issue">GitHub issue <small class="jy-muted">optional · paste a link to fill the form</small></label>
-    <div class="jy-input-row">
+  <div class="jy-field jy-collapsible" class:is-open={issueOpen}>
+    <button type="button" class="jy-disclosure" aria-expanded={issueOpen} aria-controls="jy-issue-row" onclick={toggleIssue}>
+      <Icon name="chevron-right" />
+      <span>GitHub issue</span> <small class="jy-muted">optional · paste a link to fill the form</small>
+    </button>
+    {#if issueOpen}
+    <div class="jy-input-row" id="jy-issue-row">
       <input
         id="jy-issue"
+        aria-label="GitHub issue link"
+        bind:this={issueInput}
         type="text"
         bind:value={issue}
         onpaste={onIssuePaste}
@@ -97,6 +136,7 @@
         <Icon name={fetching ? "loader" : "download"} /> {fetching ? "Filling…" : "Fill"}
       </button>
     </div>
+    {/if}
   </div>
 
   <label class="jy-field">
@@ -107,7 +147,7 @@
 
   <div class="jy-field">
     <span>Tags</span>
-    <TagPicker bind:selected={tags} {known} placeholder="Type to search or create a tag" label="Tags" />
+    <TagPicker bind:this={tagPicker} bind:selected={tags} {known} placeholder="Type to search or create a tag" label="Tags" />
   </div>
 
   <div class="jy-field-row">
@@ -154,8 +194,16 @@
 
   {#if error}<p class="jy-error" role="alert">{error}</p>{/if}
 
-  <div class="jy-form-actions">
-    <button type="button" class="jy-btn" onclick={close}>Cancel</button>
-    <button type="submit" class="jy-btn mod-cta" disabled={saving}>{task ? "Save" : "Create task"}</button>
-  </div>
+  {#if confirmingDiscard}
+    <div class="jy-form-actions jy-confirm" role="alertdialog" aria-labelledby="jy-discard-label">
+      <span id="jy-discard-label" class="jy-confirm-text">Discard your changes?</span>
+      <button type="button" class="jy-btn" onclick={() => (confirmingDiscard = false)}>Keep editing</button>
+      <button type="button" class="jy-btn mod-warning" bind:this={discardBtn} onclick={close}>Discard</button>
+    </div>
+  {:else}
+    <div class="jy-form-actions">
+      <button type="button" class="jy-btn" onclick={close}>Cancel</button>
+      <button type="submit" class="jy-btn mod-cta" disabled={saving}>{task ? "Save" : "Create task"}</button>
+    </div>
+  {/if}
 </form>

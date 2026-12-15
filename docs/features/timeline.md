@@ -1,6 +1,6 @@
 # Timeline
 
-One day, hour by hour. The shaded area shows your **Working Hours**. **Locks** appear as grey bands and **Routines** as dashed bands; their names and tags sit in a column on the left so task blocks never cover them. A red line marks the current time.
+One day, hour by hour. The shaded area shows your **Working Hours**. **Locks** appear as grey bands and **Routines** as dashed bands; their names and tags sit in a column on the left so task blocks never cover them. A red line marks the current time. If Obsidian stays open past midnight, **Today** and the red line move to the new day, and a Timeline that was showing today follows along.
 
 ![Timeline for one day: a Routine at 09:00, Lunch as a Lock, and task blocks around them](../assets/screenshots/timeline.png)
 
@@ -12,7 +12,8 @@ One day, hour by hour. The shaded area shows your **Working Hours**. **Locks** a
 - Routine blocks take only tasks with the Routine's tag. Those tasks fill their Routine first, then general time once it's full.
 - A [Break](locks-routines-breaks.md#breaks) follows each task.
 - **Blocks you moved by hand stay where they are**, and so do completed ones. Everything else is placed around them.
-- Tasks that don't fit stay in the Lane as **Unscheduled**. They're listed at the top with a warning. They are never pushed past the end of the day.
+- A task too long for any single gap is [split around Locks](locks-routines-breaks.md#splitting-around-locks) into pieces.
+- Tasks that still don't fit stay in the Lane as **Unscheduled**. They're listed at the top with a warning. They are never pushed past the end of the day.
 
 Sending again re-plans everything except blocks you placed by hand.
 
@@ -28,6 +29,7 @@ Agentic tasks run on their own while you supervise, so they don't compete with y
 
 - **Drag a block** to move it, in 5-minute steps.
 - **Drag its bottom edge** to resize it.
+- A **split task** moves as a whole when you drag any of its pieces; drag the last piece's bottom edge to change its length.
 - **Drag an Unscheduled task** onto the grid to place it.
 - **Right-click a block**, or use its **⋯** button, for *Open note*, *Mark as done* and *Remove from Timeline*.
 - **With the keyboard:** focus a block (Tab), then use **↑/↓** to move it 5 minutes and **Shift+↑/↓** to change its length. **Enter** opens its note.

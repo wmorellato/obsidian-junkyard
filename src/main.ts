@@ -17,6 +17,7 @@ import { VaultTaskRepository } from "./infra/vaultRepository";
 import { JunkyardSettingTab } from "./settings/settingTab";
 import { mergeSettings, type JunkyardSettings } from "./settings/settings";
 import type { JunkyardContext } from "./ui/context";
+import { dayClock } from "./ui/dayClock";
 import { sentMessage } from "./ui/format";
 import { ColorModal } from "./ui/modals/colorModal";
 import { MoveModal } from "./ui/modals/moveModal";
@@ -33,6 +34,8 @@ interface PluginData {
 }
 
 const BACKUP_CHECK_MS = 60 * 60 * 1000;
+/** How often to check whether the date rolled over while Obsidian stayed open. */
+const DAY_CHECK_MS = 30 * 1000;
 
 export default class JunkyardPlugin extends Plugin {
   settingsStore!: Writable<JunkyardSettings>;
@@ -40,6 +43,7 @@ export default class JunkyardPlugin extends Plugin {
   private store?: SqliteStore;
   private repo!: VaultTaskRepository;
   private tasks = writable<Task[]>([]);
+  private day = dayClock();
   ctx!: JunkyardContext;
 
   async onload() {
@@ -67,7 +71,8 @@ export default class JunkyardPlugin extends Plugin {
       planning,
       timeline,
       issues: new GitHubIssues(requestUrl, () => settings().githubToken),
-      today: () => toIsoDate(new Date()),
+      today: () => this.day.current(),
+      todayDate: this.day.date,
       updateSettings: (patch) => this.updateSettings(patch),
       openNote: (t) => void this.repo.open(t.id),
       newTask: (defaults) => new TaskModal(this.app, this.ctx, undefined, defaults?.tags).open(),
@@ -154,12 +159,21 @@ export default class JunkyardPlugin extends Plugin {
     );
     this.register(history.watchExternalEdits(this.repo));
 
+    await this.startDay();
+    this.registerInterval(window.setInterval(() => void this.backup(false), BACKUP_CHECK_MS));
+    this.registerInterval(
+      window.setInterval(() => {
+        if (this.day.tick()) void this.startDay();
+      }, DAY_CHECK_MS),
+    );
+  }
+
+  /** Runs on load and again whenever the date rolls over: returns past Lanes' leftovers, fills Routines, backs up. */
+  private async startDay() {
     const rolled = await this.ctx.planning.rollOver(this.ctx.today());
     if (rolled > 0) new Notice(`Junkyard: ${rolled} unfinished task${rolled === 1 ? "" : "s"} from past days went back to the Junkyard.`);
     await this.fillUpcomingRoutines();
-
     await this.backup(false);
-    this.registerInterval(window.setInterval(() => void this.backup(false), BACKUP_CHECK_MS));
   }
 
   /** Fills Routines for the coming week, once per date. */

@@ -128,4 +128,59 @@ describe("planTimeline", () => {
       expect(locked.unscheduled).toEqual(["bot"]);
     });
   });
+
+  describe("splitting around Locks", () => {
+    const meetings = [
+      { start: h("10:00"), end: h("11:00") },
+      { start: h("12:00"), end: h("13:00") },
+    ];
+    const day = { working: { start: h("09:00"), end: h("14:00") }, locks: meetings, split: true };
+
+    it("splits a Task that fits no single gap across the Locks", () => {
+      const r = planTimeline(base({ ...day, tasks: [task({ id: "long", duration: 150 })] }));
+      expect(r.unscheduled).toEqual([]);
+      expect(r.placements).toEqual([
+        {
+          taskId: "long",
+          start: h("09:00"),
+          end: h("13:30"),
+          parts: [
+            { start: h("09:00"), end: h("10:00") },
+            { start: h("11:00"), end: h("12:00") },
+            { start: h("13:00"), end: h("13:30") },
+          ],
+        },
+      ]);
+    });
+
+    it("prefers a single gap that holds the whole Task", () => {
+      const r = planTimeline(base({ ...day, working: { start: h("09:00"), end: h("17:00") }, tasks: [task({ id: "a", duration: 90 })] }));
+      expect(r.placements).toEqual([{ taskId: "a", start: h("13:00"), end: h("14:30") }]);
+    });
+
+    it("keeps Breaks after earlier Tasks and leaves no piece under 15 minutes", () => {
+      const r = planTimeline(
+        base({ ...day, tasks: [task({ id: "first", duration: 30 }), task({ id: "long", duration: 100 })] }),
+      );
+      const long = r.placements.find((p) => p.taskId === "long")!;
+      // 09:30 + Break → 09:40–10:00 is 20 min, then 11:00–12:00, then the last 20 min after lunch.
+      expect(long.parts).toEqual([
+        { start: h("09:40"), end: h("10:00") },
+        { start: h("11:00"), end: h("12:00") },
+        { start: h("13:00"), end: h("13:20") },
+      ]);
+      for (const p of long.parts!) expect(p.end - p.start).toBeGreaterThanOrEqual(15);
+    });
+
+    it("leaves the Task Unscheduled, using no time, when even the pieces don't fit", () => {
+      const r = planTimeline(base({ ...day, tasks: [task({ id: "huge", duration: 400 }), task({ id: "small", duration: 30 })] }));
+      expect(r.unscheduled).toEqual(["huge"]);
+      expect(slots(r)).toEqual(["small@9"]);
+    });
+
+    it("stays off unless enabled", () => {
+      const r = planTimeline(base({ ...day, split: false, tasks: [task({ id: "long", duration: 150 })] }));
+      expect(r.unscheduled).toEqual(["long"]);
+    });
+  });
 });

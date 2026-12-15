@@ -7,10 +7,10 @@
 
   /** Live table for a ```junkyard``` block inside a note. Re-renders as tasks change. */
   let { ctx, source }: { ctx: JunkyardContext; source: string } = $props();
-  const { tasks, settings } = ctx;
+  const { tasks, settings, todayDate } = ctx;
 
   const query = $derived(parseQuery(source));
-  const result = $derived(runQuery($tasks, query, ctx.today(), $settings.weekStart));
+  const result = $derived(runQuery($tasks, query, $todayDate, $settings.weekStart));
   const fmt = (iso: string) => formatDate(iso, $settings.reportDateFormat);
 </script>
 

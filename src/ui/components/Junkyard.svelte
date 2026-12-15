@@ -9,15 +9,19 @@
   import JunkyardGraph from "./JunkyardGraph.svelte";
 
   let { ctx }: { ctx: JunkyardContext; date: Writable<string> } = $props();
-  const { tasks, settings } = ctx;
+  const { tasks, settings, todayDate } = ctx;
 
   type Area = "junkyard" | "warehouse" | "scrapheap";
   let area = $state<Area>("junkyard");
   let selectedTags = $state<string[]>([]);
   let selectedTasks = $state<string[]>([]);
   let search = $state("");
-  const today = $derived(ctx.today());
+  const today = $derived($todayDate);
   let target = $state(ctx.today());
+  // A past day can't take Tasks: when the date rolls over, move the target along.
+  $effect(() => {
+    if (target < today) target = today;
+  });
 
   const junk = $derived($tasks.filter((t) => t.status === "junkyard"));
   const matching = $derived(junk.filter((t) => hasAllTags(t, selectedTags)));

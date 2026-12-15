@@ -1,7 +1,7 @@
 import initSqlJs, { type Database } from "sql.js";
 import wasmBinary from "sql.js/dist/sql-wasm.wasm";
 import type { HistoryEvent, HistoryLog, TaskChange } from "../app/ports";
-import type { Task } from "../domain/task";
+import { slotParts, type Task } from "../domain/task";
 
 /** Reads and writes the database file. Kept abstract so the store does not depend on Obsidian. */
 export interface BinaryFile {
@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS tasks (
   scheduled_start TEXT,
   scheduled_end TEXT,
   scheduled_fixed INTEGER,
-  completed TEXT
+  completed TEXT,
+  scheduled_parts TEXT,
+  scheduled_minutes INTEGER
 );
 CREATE TABLE IF NOT EXISTS task_tags (
   task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
@@ -42,11 +44,23 @@ CREATE TABLE IF NOT EXISTS history (
 CREATE INDEX IF NOT EXISTS history_task ON history(task_id);
 CREATE INDEX IF NOT EXISTS history_at ON history(at);
 CREATE INDEX IF NOT EXISTS tags_tag ON task_tags(tag);
-CREATE VIEW IF NOT EXISTS timesheet AS
+`;
+
+/** Rebuilt on every open so its columns follow the schema. */
+const VIEWS = `
+DROP VIEW IF EXISTS timesheet;
+CREATE VIEW timesheet AS
   SELECT t.id, t.title, t.lane AS date, t.scheduled_start AS start, t.scheduled_end AS end,
+         t.scheduled_parts AS parts, t.scheduled_minutes AS minutes,
          t.completed, (SELECT group_concat(tag, ' ') FROM task_tags WHERE task_id = t.id) AS tags
   FROM tasks t WHERE t.status = 'warehouse';
 `;
+
+/** Columns added after 0.2.0; older databases get them on open. */
+const ADDED_COLUMNS: [name: string, type: string][] = [
+  ["scheduled_parts", "TEXT"],
+  ["scheduled_minutes", "INTEGER"],
+];
 
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
@@ -70,6 +84,9 @@ export class SqliteStore implements HistoryLog {
     const db = existing ? new SQL.Database(existing) : new SQL.Database();
     db.exec("PRAGMA foreign_keys = ON;");
     db.exec(SCHEMA);
+    const have = new Set((db.exec("PRAGMA table_info(tasks)")[0]?.values ?? []).map((row) => String(row[1])));
+    for (const [name, type] of ADDED_COLUMNS) if (!have.has(name)) db.exec(`ALTER TABLE tasks ADD COLUMN ${name} ${type};`);
+    db.exec(VIEWS);
     return new SqliteStore(db, file, saveDelayMs);
   }
 
@@ -134,15 +151,18 @@ export class SqliteStore implements HistoryLog {
   }
 
   private upsert(t: Task) {
+    const parts = t.scheduled ? slotParts(t.scheduled) : null;
     this.db.run(
       `INSERT OR REPLACE INTO tasks (id, title, path, status, priority, deadline, duration, created, lane, lane_order,
-        pinned, scheduled_start, scheduled_end, scheduled_fixed, completed)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        pinned, scheduled_start, scheduled_end, scheduled_fixed, completed, scheduled_parts, scheduled_minutes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         t.id, t.title, t.path ?? null, t.status, t.priority, t.deadline ?? null, t.duration ?? null, t.created,
         t.lane ?? null, t.order ?? null, t.pinned ? 1 : 0,
         t.scheduled ? hm(t.scheduled.start) : null, t.scheduled ? hm(t.scheduled.end) : null,
         t.scheduled ? (t.scheduled.fixed ? 1 : 0) : null, t.completed ?? null,
+        parts ? parts.map((x) => `${hm(x.start)}-${hm(x.end)}`).join(", ") : null,
+        parts ? parts.reduce((sum, x) => sum + x.end - x.start, 0) : null,
       ],
     );
     this.db.run("DELETE FROM task_tags WHERE task_id = ?", [t.id]);

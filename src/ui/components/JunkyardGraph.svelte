@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { forceCollide } from "d3-force-3d";
+  import { forceCollide, forceX, forceY } from "d3-force-3d";
   import ForceGraph from "force-graph";
   import { onMount } from "svelte";
   import type { Priority, Task } from "../../domain/task";
@@ -31,6 +31,7 @@
   let host: HTMLDivElement;
   let graph: ForceGraph<GraphNode, GraphLink> | undefined;
   let known = new Map<string, GraphNode>();
+  let fitted = false;
   let box = $state<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   let theme = { text: "#222", muted: "#777", faint: "#aaa", accent: "#7b6cd9", bg: "#fff", font: "sans-serif", node: "#999" };
 
@@ -129,6 +130,13 @@
       .linkWidth(1)
       .autoPauseRedraw(false)
       .cooldownTime(4000)
+      .onEngineStop(() => {
+        // Frame the settled layout once, after the first data has had time to spread out.
+        if (!fitted && g.graphData().nodes.length) {
+          fitted = true;
+          g.zoomToFit(400, 60);
+        }
+      })
       .onNodeClick((n, e) => {
         if (n.kind === "tag") selectedTags = toggle(selectedTags, tagOf(n));
         else if (e.detail >= 2) onopen(n.task!);
@@ -141,7 +149,11 @@
       .onRenderFramePost((ctx) => {
         ctx.globalAlpha = 1;
       });
-    g.d3Force("charge")?.strength?.(-90);
+    // Repulsion only reaches nearby nodes, and a gentle pull to the centre keeps clusters that share
+    // no tags from drifting apart, which left the graph mostly empty space once zoomed to fit.
+    g.d3Force("charge")?.strength?.(-90)?.distanceMax?.(260);
+    g.d3Force("x", forceX(0).strength(0.06));
+    g.d3Force("y", forceY(0).strength(0.06));
     g.d3Force("link")?.distance?.(46);
     // Keep hubs (and their labels) from piling on top of each other.
     g.d3Force("collide", forceCollide<GraphNode>((n) => radius(n) + (n.kind === "tag" ? 18 : 6)));
@@ -152,16 +164,12 @@
     const themeObserver = new MutationObserver(readTheme);
     themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-    let first = true;
     const stop = $effect.root(() => {
       $effect(() => {
         const data = buildGraph(tasks, known);
         known = data.byId;
         g.graphData({ nodes: data.nodes, links: data.links });
-        if (first && data.nodes.length) {
-          first = false;
-          setTimeout(() => g.zoomToFit(400, 60), 600);
-        }
+        if (!fitted && data.nodes.length) setTimeout(() => !fitted && g.zoomToFit(400, 60), 600);
       });
     });
 

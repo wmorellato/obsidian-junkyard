@@ -77,6 +77,13 @@
     navigated = false;
   }
 
+  /** Closes the suggestion list if it is showing. Returns whether it was, so a dialog's Escape can stop there. */
+  export function dismiss(): boolean {
+    if (!showMenu) return false;
+    closeMenu();
+    return true;
+  }
+
   function add(tag: string) {
     const t = normalizeTag(tag);
     if (t && !selected.includes(t)) commit([...selected, t]);

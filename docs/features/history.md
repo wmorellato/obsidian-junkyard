@@ -26,12 +26,12 @@ History lives in a SQLite database at `<vault>/.obsidian/plugins/junkyard/junkya
 | `tasks` | One row per task. Times are `HH:MM`. |
 | `task_tags` | `(task_id, tag)` pairs. |
 | `history` | `seq, at, task_id, kind, data` (JSON). |
-| `timesheet` | Completed tasks with date, scheduled start and end, completion time and tags. |
+| `timesheet` | Completed tasks with date, scheduled start and end, `parts` (the pieces of a task split around Locks, e.g. `09:00-10:00, 11:00-11:30`), `minutes` scheduled, completion time and tags. |
 
 ```sql
 -- Hours per tag last week, from scheduled slots
 SELECT tt.tag,
-       ROUND(SUM((strftime('%s', t.end) - strftime('%s', t.start)) / 3600.0), 1) AS hours
+       ROUND(SUM(t.minutes) / 60.0, 1) AS hours
 FROM timesheet t JOIN task_tags tt ON tt.task_id = t.id
 WHERE t.date BETWEEN '2026-01-05' AND '2026-01-11'
 GROUP BY tt.tag ORDER BY hours DESC;

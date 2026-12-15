@@ -28,6 +28,21 @@ describe("task frontmatter", () => {
     expect(taskFromNote(fm, "Ship it", "Body\n", t.path!)).toEqual(t);
   });
 
+  it("writes a split slot as comma-separated ranges and reads it back", () => {
+    const t = task({
+      id: "jy-2",
+      title: "Long one",
+      status: "lane",
+      lane: "2026-01-12",
+      scheduled: { start: 540, end: 750, fixed: false, parts: [{ start: 540, end: 600 }, { start: 660, end: 750 }] },
+      path: "Long one.md",
+    });
+    const fm: Record<string, unknown> = {};
+    writeTaskFrontmatter(fm, t);
+    expect(fm.scheduled).toBe("09:00-10:00, 11:00-12:30");
+    expect(taskFromNote(fm, "Long one", "", t.path!)!.scheduled).toEqual(t.scheduled);
+  });
+
   it("removes fields that were cleared", () => {
     const fm: Record<string, unknown> = { lane: "2026-01-12", pinned: true };
     writeTaskFrontmatter(fm, task({ id: "x" }));

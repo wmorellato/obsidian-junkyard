@@ -2,17 +2,17 @@
   import { Menu } from "obsidian";
   import type { Writable } from "svelte/store";
   import { addDays, formatHm, weekdayOf, WEEKDAY_NAMES } from "../../domain/dates";
-  import { durationOf, type Task } from "../../domain/task";
+  import { durationOf, slotParts, type Interval, type Task } from "../../domain/task";
   import type { JunkyardContext } from "../context";
   import { dragState } from "../dnd";
   import { formatDate, sentMessage } from "../format";
   import Icon from "./Icon.svelte";
 
   let { ctx, date }: { ctx: JunkyardContext; date: Writable<string> } = $props();
-  const { tasks, settings } = ctx;
+  const { tasks, settings, todayDate } = ctx;
 
   const SNAP = 5;
-  const today = $derived(ctx.today());
+  const today = $derived($todayDate);
   // The services read the repository and settings directly; touching the stores makes these reactive.
   const frame = $derived.by(() => {
     void $settings;
@@ -63,31 +63,39 @@
   });
 
   // Moving and resizing blocks by hand.
-  let drag = $state<{ id: string; mode: "move" | "resize"; startY: number; start: number; end: number } | null>(null);
-  let preview = $state<{ start: number; end: number } | null>(null);
+  // A Task split around Locks moves as a whole; resizing changes its last piece.
+  let drag = $state<{ id: string; mode: "move" | "resize"; startY: number; parts: Interval[] } | null>(null);
+  let preview = $state<Interval[] | null>(null);
   const snap = (m: number) => Math.round(m / SNAP) * SNAP;
+
+  /** Shifts every piece by `delta`, or with `resize` stretches the last piece (never below 15 minutes). */
+  function adjust(parts: Interval[], delta: number, resize: boolean): Interval[] {
+    if (!resize) return parts.map((p) => ({ start: p.start + delta, end: p.end + delta }));
+    const last = parts[parts.length - 1]!;
+    return [...parts.slice(0, -1), { start: last.start, end: Math.max(last.start + SNAP * 3, last.end + delta) }];
+  }
+  const sameAs = (a: Interval[], b: Interval[]) => a.length === b.length && a.every((p, i) => p.start === b[i]!.start && p.end === b[i]!.end);
 
   function beginBlockDrag(e: PointerEvent, task: Task, mode: "move" | "resize") {
     if (past || task.status !== "lane" || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag = { id: task.id, mode, startY: e.clientY, start: task.scheduled!.start, end: task.scheduled!.end };
-    preview = { start: drag.start, end: drag.end };
+    drag = { id: task.id, mode, startY: e.clientY, parts: slotParts(task.scheduled!) };
+    preview = drag.parts;
   }
   function moveBlockDrag(e: PointerEvent) {
     if (!drag) return;
     const delta = snap((e.clientY - drag.startY) / pxPerMin);
-    if (drag.mode === "move") preview = { start: drag.start + delta, end: drag.end + delta };
-    else preview = { start: drag.start, end: Math.max(drag.start + SNAP * 3, drag.end + delta) };
+    preview = adjust(drag.parts, delta, drag.mode === "resize");
   }
   async function endBlockDrag() {
     if (!drag || !preview) return;
-    const { id, start, end } = drag;
+    const { id, parts } = drag;
     const next = preview;
     drag = null;
     preview = null;
-    if (next.start !== start || next.end !== end) await ctx.timeline.place(id, $date, next);
+    if (!sameAs(next, parts)) await ctx.timeline.place(id, $date, next);
   }
 
   // Dropping an Unscheduled task onto the grid.
@@ -137,12 +145,10 @@
     const step = e.key === "ArrowDown" ? SNAP : e.key === "ArrowUp" ? -SNAP : 0;
     if (!step) return;
     e.preventDefault();
-    const { start, end } = task.scheduled;
-    const next = e.shiftKey ? { start, end: Math.max(start + SNAP * 3, end + step) } : { start: start + step, end: end + step };
-    await ctx.timeline.place(task.id, $date, next);
+    await ctx.timeline.place(task.id, $date, adjust(slotParts(task.scheduled), step, e.shiftKey));
   }
 
-  const slotOf = (t: Task) => (drag?.id === t.id && preview ? preview : t.scheduled!);
+  const partsOf = (t: Task) => (drag?.id === t.id && preview ? preview : slotParts(t.scheduled!));
 </script>
 
 <div class="jy-timeline" style:--jy-lane-color={color}>
@@ -239,7 +245,9 @@
       {/each}
 
       {#each scheduled as task (task.id)}
-        {@const slot = slotOf(task)}
+        {@const parts = partsOf(task)}
+        {#each parts as slot, i (i)}
+        {@const piece = parts.length > 1 ? `${i + 1}/${parts.length}` : ""}
         <div
           class="jy-block"
           class:is-agentic={task.agentic}
@@ -249,11 +257,13 @@
           class:is-fixed={task.scheduled?.fixed}
           class:is-dragging={drag?.id === task.id}
           class:is-short={(slot.end - slot.start) < 40}
+          class:is-split={parts.length > 1}
+          class:is-continued={i > 0}
           style:top="{y(slot.start)}px"
           style:height="{(slot.end - slot.start) * pxPerMin}px"
           role="button"
           tabindex="0"
-          aria-label={`${task.agentic ? "Agentic: " : ""}${task.title}, ${formatHm(slot.start)} to ${formatHm(slot.end)}. Arrow keys move it, Shift with arrows resizes.`}
+          aria-label={`${task.agentic ? "Agentic: " : ""}${task.title}${piece && `, piece ${piece}`}, ${formatHm(slot.start)} to ${formatHm(slot.end)}. Arrow keys move it, Shift with arrows resizes.`}
           onpointerdown={(e) => beginBlockDrag(e, task, "move")}
           oncontextmenu={(e) => (e.preventDefault(), blockMenu(e, task))}
           ondblclick={() => ctx.openNote(task)}
@@ -277,6 +287,7 @@
             </span>
             <span class="jy-block-time">
               {formatHm(slot.start)}–{formatHm(slot.end)}
+              {#if piece}<span class="jy-block-piece" title="Split around a Lock">{piece}</span>{/if}
               {#if task.scheduled?.fixed}<Icon name="pin" />{/if}
             </span>
             {#if task.tags.length && !task.agentic}<span class="jy-block-tags">{task.tags.map((t) => `#${t}`).join(" ")}</span>{/if}
@@ -290,10 +301,11 @@
           >
             <Icon name="more-horizontal" />
           </button>
-          {#if task.status === "lane" && !past}
+          {#if task.status === "lane" && !past && i === parts.length - 1}
             <div class="jy-block-resize" role="separator" aria-label="Resize" onpointerdown={(e) => beginBlockDrag(e, task, "resize")}></div>
           {/if}
         </div>
+        {/each}
       {/each}
 
       {#if dropAt !== null}

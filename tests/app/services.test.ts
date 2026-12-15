@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from "../../src/settings/settings";
 import { describe, expect, it } from "vitest";
 import { task } from "../domain/factory";
 import { harness } from "./harness";
@@ -120,6 +121,26 @@ describe("TimelineService", () => {
     expect(h.repo.get("a")!.scheduled).toEqual({ start: 540, end: 600, fixed: false });
     expect(h.repo.get("b")!.scheduled).toEqual({ start: 660, end: 720, fixed: false });
     expect(h.kinds("b")).toEqual(["scheduled"]);
+  });
+
+  it("splits a long Task around a Lock, and a split hand-placed Task blocks each piece", async () => {
+    const lunch = { id: "l", name: "Lunch", weekdays: [1 as const], start: "12:00", end: "13:00" };
+    const h = harness(
+      [task({ id: "long", status: "lane", lane: MON, order: 0, duration: 240 }), task({ id: "short", duration: 30 })],
+      { locks: [lunch], workingHours: { ...DEFAULT_SETTINGS.workingHours, 1: { start: "09:00", end: "14:00" } } },
+    );
+    await h.timeline.send(MON);
+    expect(h.repo.get("long")!.scheduled).toEqual({
+      start: 540, end: 840, fixed: false, parts: [{ start: 540, end: 720 }, { start: 780, end: 840 }],
+    });
+    expect(h.log.list({ taskId: "long" })[0]!.data).toMatchObject({ parts: [[540, 720], [780, 840]] });
+
+    await h.timeline.place("long", MON, [{ start: 600, end: 720 }, { start: 780, end: 840 }]);
+    expect(h.repo.get("long")!.scheduled!.fixed).toBe(true);
+    await h.repo.update("short", { status: "lane", lane: MON, order: 1 });
+    await h.timeline.send(MON);
+    // 09:00–09:30 is free before the first piece; the gap between pieces is the Lock.
+    expect(h.repo.get("short")!.scheduled).toEqual({ start: 540, end: 570, fixed: false });
   });
 
   it("keeps hand-placed and completed blocks where they are", async () => {

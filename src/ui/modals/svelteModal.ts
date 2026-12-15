@@ -1,9 +1,17 @@
-import { type App, Modal } from "obsidian";
+import { type App, Modal, Scope } from "obsidian";
 import { mount, unmount, type Component } from "svelte";
+
+/**
+ * What a modal's component may export. `onEscape` runs before the modal closes on Escape:
+ * return `true` when it handled the key (closed a popup, asked to confirm), so the modal stays open.
+ */
+export interface ModalExports {
+  onEscape?: () => boolean;
+}
 
 /** An Obsidian modal whose content is a Svelte component. The component receives `close`. */
 export class SvelteModal<P extends Record<string, unknown>> extends Modal {
-  private instance: ReturnType<typeof mount> | undefined;
+  private instance: (ReturnType<typeof mount> & ModalExports) | undefined;
 
   constructor(
     app: App,
@@ -12,6 +20,14 @@ export class SvelteModal<P extends Record<string, unknown>> extends Modal {
     private readonly props: P,
   ) {
     super(app);
+    // Obsidian's own Escape handler closes the modal before the focused input sees the key,
+    // so the modal gets a scope of its own that asks the component first.
+    this.scope = new Scope();
+    this.scope.register([], "Escape", (evt) => {
+      evt.preventDefault();
+      if (!this.instance?.onEscape?.()) this.close();
+      return false;
+    });
   }
 
   onOpen() {

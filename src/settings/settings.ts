@@ -37,6 +37,8 @@ export interface JunkyardSettings {
   defaultPriority: Priority;
   defaultDuration: number;
   breakMinutes: number;
+  /** A Task that fits no single gap on the Timeline is split into pieces around Locks. */
+  splitAroundLocks: boolean;
 
   // Lanes
   weekStart: Weekday;
@@ -92,6 +94,7 @@ export const DEFAULT_SETTINGS: JunkyardSettings = {
   defaultPriority: 3,
   defaultDuration: 60,
   breakMinutes: 10,
+  splitAroundLocks: true,
 
   weekStart: 1,
   showWeekends: true,

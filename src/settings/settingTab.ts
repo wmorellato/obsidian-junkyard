@@ -91,6 +91,10 @@ export class JunkyardSettingTab extends PluginSettingTab {
       .setDesc("Minutes of rest inserted after each task. No Break is added before a Lock, a Routine boundary or the end of the day.")
       .addText((t) => numberInput(t.inputEl, this.s.breakMinutes, 0, (v) => this.save({ breakMinutes: v })));
     new Setting(el)
+      .setName("Split tasks around Locks")
+      .setDesc("When a task is too long for any free stretch of the day, place it in pieces on either side of Locks instead of leaving it Unscheduled. Pieces are at least 15 minutes.")
+      .addToggle((t) => t.setValue(this.s.splitAroundLocks).onChange((v) => this.save({ splitAroundLocks: v })));
+    new Setting(el)
       .setName("Show priority on cards")
       .setDesc("Badges for lower priorities add noise to a planning board.")
       .addDropdown((d) =>

@@ -66,3 +66,13 @@ export function parseRange(range: string): { start: Minutes; end: Minutes } | un
 export function formatRange(i: { start: Minutes; end: Minutes }): string {
   return `${formatHm(i.start)}-${formatHm(i.end)}`;
 }
+
+/** Parses one or more `HH:MM-HH:MM` ranges separated by commas. Undefined if any range is invalid. */
+export function parseRanges(ranges: string): { start: Minutes; end: Minutes }[] | undefined {
+  const out = ranges.split(",").map((r) => parseRange(r.trim()));
+  return out.length && out.every((r) => r !== undefined) ? (out as { start: Minutes; end: Minutes }[]) : undefined;
+}
+
+export function formatRanges(ranges: readonly { start: Minutes; end: Minutes }[]): string {
+  return ranges.map(formatRange).join(", ");
+}

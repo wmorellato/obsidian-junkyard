@@ -12,6 +12,7 @@ All settings are in *Settings → Junkyard*. **Reset all settings**, at the bott
 | Tasks | Default priority | P3 | [Tasks](features/tasks.md) |
 | Tasks | Default duration | 60 min | [Locks, Routines and Breaks](features/locks-routines-breaks.md) |
 | Tasks | Break | 10 min | [Locks, Routines and Breaks](features/locks-routines-breaks.md#breaks) |
+| Tasks | Split tasks around Locks | on | [Locks, Routines and Breaks](features/locks-routines-breaks.md#splitting-around-locks) |
 | Tasks | Show priority on cards | P1 and P2 | [Cards](features/cards.md) |
 | Tasks | Show creation date on cards | off | [Cards](features/cards.md) |
 | Tasks | Priority colours | red, amber, blue, grey | [Cards](features/cards.md) |

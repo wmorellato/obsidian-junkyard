@@ -22,10 +22,17 @@ export interface TimelineInput {
   agentic?: readonly Task[];
   defaultDuration: number;
   breakMinutes: number;
+  /** Split a Task that fits no single gap into pieces around Locks (and other blocks). */
+  split?: boolean;
 }
+
+/** Smallest piece a split Task is cut into, in minutes. */
+export const MIN_SPLIT_PART = 15;
 
 export interface Placement extends Interval {
   taskId: TaskId;
+  /** Present when the Task was split: its pieces in time order. */
+  parts?: Interval[];
 }
 
 export interface TimelinePlan {
@@ -68,17 +75,19 @@ export function planTimeline(input: TimelineInput): TimelinePlan {
     const routineSegs = segments.filter((s) => s.tag !== null && hasTag(task, s.tag));
     const generalSegs = segments.filter((s) => s.tag === null);
     const placed = [...routineSegs, ...generalSegs].some((seg) => {
-      const needsLeadingBreak = seg.count > 0 || seg.afterTask;
-      const start = seg.cursor + (needsLeadingBreak ? input.breakMinutes : 0);
+      const start = seg.cursor + leadingBreak(seg, input.breakMinutes);
       const end = start + duration;
-      const limit = seg.end - (seg.beforeTask ? input.breakMinutes : 0);
-      if (end > limit) return false;
+      if (end > limitOf(seg, input.breakMinutes)) return false;
       placements.push({ taskId: task.id, start, end });
       seg.cursor = end;
       seg.count += 1;
       return true;
     });
-    if (!placed) unscheduled.push(task.id);
+    if (placed) continue;
+    const eligible = [...routineSegs, ...generalSegs].sort((a, b) => a.start - b.start);
+    const parts = input.split ? placeSplit(eligible, duration, input.breakMinutes) : null;
+    if (parts) placements.push({ taskId: task.id, start: parts[0]!.start, end: parts[parts.length - 1]!.end, parts });
+    else unscheduled.push(task.id);
   }
 
   const agenticStart = firstUnlockedMinute(input.working, input.locks);
@@ -93,6 +102,43 @@ export function planTimeline(input: TimelineInput): TimelinePlan {
 
   placements.sort((a, b) => a.start - b.start);
   return { placements, unscheduled };
+}
+
+const leadingBreak = (seg: Segment, breakMinutes: number) => (seg.count > 0 || seg.afterTask ? breakMinutes : 0);
+const limitOf = (seg: Segment, breakMinutes: number) => seg.end - (seg.beforeTask ? breakMinutes : 0);
+
+/**
+ * Fills the earliest free time across segments, in pieces of at least MIN_SPLIT_PART minutes.
+ * Pieces that touch (across a Routine boundary) merge into one. Returns null, changing nothing,
+ * when the whole duration can't be placed.
+ */
+function placeSplit(segments: Segment[], duration: Minutes, breakMinutes: number): Interval[] | null {
+  const parts: Interval[] = [];
+  const used: { seg: Segment; cursor: Minutes }[] = [];
+  let remaining = duration;
+  for (const seg of segments) {
+    if (remaining <= 0) break;
+    const last = parts[parts.length - 1];
+    // Carrying on straight from the previous piece needs no Break.
+    const continues = last !== undefined && last.end === seg.cursor;
+    const start = seg.cursor + (continues ? 0 : leadingBreak(seg, breakMinutes));
+    const room = limitOf(seg, breakMinutes) - start;
+    let take = Math.min(room, remaining);
+    // Don't leave a sliver behind for the next piece.
+    if (remaining - take > 0 && remaining - take < MIN_SPLIT_PART) take = remaining - MIN_SPLIT_PART;
+    if (take < Math.min(MIN_SPLIT_PART, remaining) && !continues) continue;
+    if (take <= 0) continue;
+    if (continues) last.end = start + take;
+    else parts.push({ start, end: start + take });
+    used.push({ seg, cursor: start + take });
+    remaining -= take;
+  }
+  if (remaining > 0) return null;
+  for (const u of used) {
+    u.seg.cursor = u.cursor;
+    u.seg.count += 1;
+  }
+  return parts;
 }
 
 /** Earliest minute within Working Hours not covered by a Lock, or null when Locks cover the whole day. */

@@ -1,5 +1,5 @@
-import { formatRange, parseRange } from "../domain/dates";
-import { PRIORITIES, type Priority, type Task, type TaskStatus } from "../domain/task";
+import { formatRanges, parseRanges } from "../domain/dates";
+import { PRIORITIES, slotFromParts, slotParts, type Priority, type Task, type TaskStatus } from "../domain/task";
 
 /** Converts between a Task and the frontmatter of its note. Pure, so it is unit-tested. */
 
@@ -30,7 +30,8 @@ export function taskFromNote(fm: Frontmatter | undefined, title: string, body: s
 
   const p = num(fm.priority);
   const status = STATUSES.includes(fm.status as TaskStatus) ? (fm.status as TaskStatus) : "junkyard";
-  const range = str(fm.scheduled) ? parseRange(str(fm.scheduled)!) : undefined;
+  // One range, or several separated by commas when the Task is split around Locks.
+  const ranges = str(fm.scheduled) ? parseRanges(str(fm.scheduled)!) : undefined;
 
   const task: Task = {
     id,
@@ -51,7 +52,7 @@ export function taskFromNote(fm: Frontmatter | undefined, title: string, body: s
   if (lane) task.lane = lane;
   const order = num(fm.order);
   if (order !== undefined) task.order = order;
-  if (range) task.scheduled = { ...range, fixed: fm["scheduled-fixed"] === true };
+  if (ranges) task.scheduled = slotFromParts(ranges, fm["scheduled-fixed"] === true);
   const completed = str(fm.completed);
   if (completed) task.completed = completed;
   const issue = str(fm.issue);
@@ -76,7 +77,7 @@ export function writeTaskFrontmatter(fm: Frontmatter, task: Task): void {
   set("lane", task.lane);
   set("order", task.order);
   set("pinned", task.pinned || undefined);
-  set("scheduled", task.scheduled ? formatRange(task.scheduled) : undefined);
+  set("scheduled", task.scheduled ? formatRanges(slotParts(task.scheduled)) : undefined);
   set("scheduled-fixed", task.scheduled?.fixed || undefined);
   set("completed", task.completed);
   set("issue", task.issue);

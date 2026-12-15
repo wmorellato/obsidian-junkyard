@@ -30,6 +30,14 @@ export abstract class SvelteView extends ItemView {
     this.contentEl.empty();
     this.contentEl.addClass("jy-view");
     this.instance = mount(this.component, { target: this.contentEl, props: { ctx: this.ctx, date: this.date } });
+    // A view left on today moves on to the new day when the date rolls over.
+    let today = this.ctx.today();
+    this.register(
+      this.ctx.todayDate.subscribe((next) => {
+        if (next !== today && this.current === today) this.date.set(next);
+        today = next;
+      }),
+    );
   }
 
   async onClose() {

@@ -11,7 +11,7 @@
   import TagPicker from "./TagPicker.svelte";
 
   let { ctx, query }: { ctx: JunkyardContext; query: Writable<Query> } = $props();
-  const { tasks, settings } = ctx;
+  const { tasks, settings, todayDate } = ctx;
 
   const RANGE_LABELS: Record<string, string> = {
     any: "Any time", today: "Today", "this-week": "This week", "last-week": "Last week", "this-month": "This month",
@@ -24,7 +24,7 @@
   const isCustom = $derived($query.range.includes(".."));
   const rangeChoice = $derived(isCustom ? "custom" : $query.range);
 
-  const today = $derived(ctx.today());
+  const today = $derived($todayDate);
   const known = $derived(allTags($tasks));
   const result = $derived(runQuery($tasks, $query, today, $settings.weekStart));
   const fmt = (iso: string) => formatDate(iso, $settings.reportDateFormat);

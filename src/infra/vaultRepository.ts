@@ -181,7 +181,7 @@ export class VaultTaskRepository implements TaskRepository {
   }
 }
 
-const clone = (t: Task): Task => ({ ...t, tags: [...t.tags], ...(t.scheduled ? { scheduled: { ...t.scheduled } } : {}) });
+const clone = (t: Task): Task => ({ ...t, tags: [...t.tags], ...(t.scheduled ? { scheduled: { ...t.scheduled, ...(t.scheduled.parts && { parts: t.scheduled.parts.map((p) => ({ ...p })) }) } } : {}) });
 const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/, "");
 const same = (a: Task, b: Task) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
 const sortKeys = (t: Task) => Object.fromEntries(Object.entries(t).sort(([a], [b]) => a.localeCompare(b)));

@@ -34,7 +34,13 @@ export class TaskService {
     this.history.record(id, "completed", {
       from: before.status,
       lane: before.lane,
-      scheduled: before.scheduled ? { start: before.scheduled.start, end: before.scheduled.end } : undefined,
+      scheduled: before.scheduled
+        ? {
+            start: before.scheduled.start,
+            end: before.scheduled.end,
+            ...(before.scheduled.parts && { parts: before.scheduled.parts.map((p) => [p.start, p.end]) }),
+          }
+        : undefined,
     });
     return task;
   }

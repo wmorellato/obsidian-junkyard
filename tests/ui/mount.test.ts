@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import Lanes from "../../src/ui/components/Lanes.svelte";
 import Timeline from "../../src/ui/components/Timeline.svelte";
 import Reports from "../../src/ui/components/Reports.svelte";
+import TaskForm from "../../src/ui/components/TaskForm.svelte";
 import { presetQuery } from "../../src/domain/query";
 import type { JunkyardContext } from "../../src/ui/context";
 import { harness } from "../app/harness";
@@ -37,6 +38,7 @@ function context(today: string) {
     timeline: h.timeline,
     issues: { fetch: async () => ({ title: "", description: "", tags: [], url: "" }) },
     today: () => today,
+    todayDate: writable(today),
     updateSettings: async () => {},
     openNote: noop,
     newTask: noop,
@@ -90,6 +92,47 @@ describe("views mount", () => {
     expect(target.querySelector(".jy-results-summary")?.textContent).toContain("1 task");
     expect(target.querySelector(".jy-table")?.textContent).toContain("Alpha");
     unmount(app);
+  });
+
+  it("Task form: GitHub field starts folded, Escape closes the tag list before asking to discard", () => {
+    const { ctx } = context("2026-01-12");
+    const target = document.createElement("div");
+    document.body.append(target);
+    let closed = 0;
+    const form = mount(TaskForm, { target, props: { ctx, close: () => closed++ } }) as { onEscape(): boolean };
+    flushSync();
+    expect(target.querySelector("#jy-issue")).toBeNull();
+    (target.querySelector(".jy-disclosure") as HTMLButtonElement).click();
+    flushSync();
+    expect(target.querySelector("#jy-issue")).not.toBeNull();
+
+    // Nothing typed yet: Escape may close the dialog.
+    expect(form.onEscape()).toBe(false);
+
+    const tagInput = target.querySelector<HTMLInputElement>(".jy-tagpicker input")!;
+    tagInput.value = "b";
+    tagInput.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    expect(document.querySelector(".jy-tagpicker-menu")).not.toBeNull();
+
+    expect(form.onEscape()).toBe(true); // closes the tag list only
+    flushSync();
+    expect(document.querySelector(".jy-tagpicker-menu")).toBeNull();
+    expect(target.querySelector(".jy-confirm")).toBeNull();
+
+    const title = target.querySelector<HTMLInputElement>('input[placeholder="What needs doing?"]')!;
+    title.value = "Something";
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    expect(form.onEscape()).toBe(true); // asks before discarding
+    flushSync();
+    expect(target.querySelector(".jy-confirm")?.textContent).toContain("Discard");
+    expect(form.onEscape()).toBe(true); // backs out of the prompt
+    flushSync();
+    expect(target.querySelector(".jy-confirm")).toBeNull();
+    expect(closed).toBe(0);
+    unmount(form);
+    target.remove();
   });
 
   it("keeps settings readable", () => {

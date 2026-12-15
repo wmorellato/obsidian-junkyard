@@ -11,7 +11,7 @@
   import Lane from "./Lane.svelte";
 
   let { ctx, date }: { ctx: JunkyardContext; date: Writable<string> } = $props();
-  const { tasks, settings } = ctx;
+  const { tasks, settings, todayDate } = ctx;
 
   let filterTags = $state<string[]>([]);
   let root: HTMLDivElement;
@@ -24,7 +24,7 @@
   let collapsed = $state<Record<string, boolean>>({});
   let drawerDrop = $state(false);
 
-  const today = $derived(ctx.today());
+  const today = $derived($todayDate);
   const dates = $derived(
     weekDates($date, $settings.weekStart).filter((d) => $settings.showWeekends || ![0, 6].includes(weekdayOf(d))),
   );
